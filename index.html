@@ -275,6 +275,12 @@
   .ws .cat { border-bottom: 1px solid var(--line); }
   .ws .cat > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; min-height: 44px; font: 500 15px var(--sans); color: var(--ink); cursor: pointer; padding: 0; text-align: left; }
   .ws .cat > button small { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .ws .bestbox { border: 1px solid var(--line); background: var(--card); padding: 14px 16px; margin-bottom: 16px; }
+  .ws .bsrow { border-top: 1px dotted var(--line); padding: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+  .ws .bsh { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; font-size: 13px; }
+  .ws .bsh img, .ws .bsh .noimg { width: 44px; height: 33px; object-fit: cover; background: var(--paper2); }
+  .ws .bsh b { font-weight: 500; display: block; }
+  .ws .bsh small { color: var(--muted); font-size: 11px; }
   .ws .sublbl { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 12px 0 4px; }
   .ws .mi { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dotted var(--line); font-size: 13px; cursor: pointer; }
   .ws .mi:hover { background: var(--card); }
@@ -717,7 +723,7 @@ const T = {
     ownerCan: 'Toàn quyền: website, tin tức, tuyển dụng, đặt bàn, tài khoản', staffCan: 'Chỉ đặt bàn của chi nhánh mình',
     invited: 'Bản mẫu: sẽ gửi email mời đăng nhập.', exported: 'Đã tải file Excel (CSV)',
     // website editor
-    siteTitle: 'Trang web', pg_home: 'Trang chủ', pg_about: 'Về Mugi', pg_menu: 'Thực đơn', pg_promotion: 'Tin tức', pg_careers: 'Tuyển dụng', pg_location: 'Nhà hàng',
+    siteTitle: 'Trang web', pg_home: 'Trang chủ', pg_about: 'Về Mugi', pg_menu: 'Thực đơn', pg_promotion: 'Tin tức', pg_careers: 'Tuyển dụng', pg_location: 'Hệ thống',
     desktop: 'Máy tính', tablet: 'Máy tính bảng', mobile: 'Điện thoại', editMode: 'Bấm để sửa', browseMode: 'Duyệt trang',
     clickHint: 'Bấm vào chữ hoặc ảnh trong khung xem trước để sửa nhanh. Chỉ sửa được nội dung, không thêm hay xoá khối trên trang.',
     vision: 'Mô phỏng', v_none: 'Nhìn bình thường', v_blur: 'Thị lực kém (mờ)', v_protan: 'Mù màu đỏ', v_deutan: 'Mù màu xanh lá', v_tritan: 'Mù màu xanh dương', v_gray: 'Không thấy màu',
@@ -733,9 +739,11 @@ const T = {
     sec_hero: 'Ảnh bìa & khẩu hiệu', sec_about: 'Giới thiệu ngắn', sec_space: 'Không gian', sec_social: 'Mạng xã hội', sec_band: 'Khung đặt bàn', sec_story: 'Câu chuyện', sec_head: 'Đầu trang', sec_empty: 'Khi chưa có bài', sec_branches: 'Thông tin chi nhánh', sec_boxes: 'Các ô liên hệ', sec_menu: 'Món ăn & đồ uống', sec_common: 'Đầu & chân trang (mọi trang)', sec_other: 'Khác',
     postsLink: 'Bài viết được quản lý ở mục Tin tức & Ưu đãi.', jobsLink: 'Tin tuyển dụng được quản lý ở mục Tuyển dụng.', goThere: 'Mở',
     menuBranch: 'Xem tại chi nhánh', addDish: '+ Thêm món', addItem: '+ Thêm đồ uống', addTopping: '+ Thêm topping', toppingsL: 'Topping thêm',
-    nameVi: 'Tên tiếng Việt', nameEn: 'Tên tiếng Anh', nameJp: 'Tên tiếng Nhật', descVi: 'Mô tả (Việt)', descEn: 'Mô tả (Anh)', priceL: 'Giá chung', sizesL: 'Giá theo dung tích',
+    nameVi: 'Tên tiếng Việt', nameEn: 'Tên tiếng Anh', nameJp: 'Tên tiếng Nhật', descVi: 'Mô tả hương vị (Việt)', descEn: 'Mô tả hương vị (Anh)', priceL: 'Giá chung', sizesL: 'Giá theo dung tích',
     addSize: '+ Thêm dung tích', sold: 'Có bán', priceHere: 'Giá riêng', nameHere: 'Tên riêng', samePrice: 'giống giá chung', branchesL: 'Theo chi nhánh',
-    moveUp: 'Lên', moveDown: 'Xuống', delItem: 'Xoá món', delQ: 'Xoá món này khỏi thực đơn của cả 3 chi nhánh?', yesDel: 'Xoá', featuredL: 'Gắn nhãn "Nổi bật"', done: 'Xong',
+    moveUp: 'Lên', moveDown: 'Xuống', delItem: 'Xoá món', delQ: 'Xoá món này khỏi thực đơn của cả 3 chi nhánh?', yesDel: 'Xoá', featuredL: 'Món bán chạy (hiện nhãn "Bán chạy")', done: 'Xong',
+    bestTitle: 'Món bán chạy', bestNote: 'Hiện ở đầu trang thực đơn và có nhãn "Bán chạy". Viết mô tả hương vị để khách bấm vào món là đọc được.', bestAdd: 'Thêm món bán chạy', bestPick: 'Chọn một món trong thực đơn…', bestNew: 'Món chưa có trong thực đơn? Thêm món (kèm ảnh) trong danh mục bên dưới, rồi đánh dấu "Món bán chạy".', bestRemove: 'Bỏ khỏi bán chạy', bestEdit: 'Sửa món', bestNone: 'Chưa có món bán chạy nào.',
+    br_dlv: 'Link đặt giao hàng', br_dlvNote: 'Để trống app nào cơ sở không bán.', br_photos: 'Ảnh không gian (tối đa 3)',
     newDish: 'Món mới', needName: 'Cần tên tiếng Việt', needPrice: 'Cần giá', hiddenAll: 'Không bán ở chi nhánh nào',
     br_short: 'Tên hiển thị', br_area: 'Khu vực', br_a1: 'Địa chỉ (dòng 1)', br_a2: 'Địa chỉ (dòng 2)', br_phone: 'Số điện thoại', br_lunch: 'Giờ trưa', br_dinner: 'Giờ tối', br_map: 'Link Google Maps',
     story_k: 'Nhãn nhỏ', story_t: 'Tiêu đề', story_b: 'Nội dung', caption: 'Chú thích', storyN: 'Phần',
@@ -837,9 +845,11 @@ const T = {
     sec_hero: 'Cover photo & tagline', sec_about: 'Short introduction', sec_space: 'The space', sec_social: 'Social links', sec_band: 'Reservation band', sec_story: 'Story', sec_head: 'Page header', sec_empty: 'When there are no posts', sec_branches: 'Branch details', sec_boxes: 'Contact boxes', sec_menu: 'Food & drinks', sec_common: 'Header & footer (every page)', sec_other: 'Other',
     postsLink: 'Posts are managed under News & Offers.', jobsLink: 'Job openings are managed under Careers.', goThere: 'Open',
     menuBranch: 'Preview at branch', addDish: '+ Add dish', addItem: '+ Add drink', addTopping: '+ Add topping', toppingsL: 'Toppings',
-    nameVi: 'Vietnamese name', nameEn: 'English name', nameJp: 'Japanese name', descVi: 'Description (VI)', descEn: 'Description (EN)', priceL: 'Price', sizesL: 'Prices by size',
+    nameVi: 'Vietnamese name', nameEn: 'English name', nameJp: 'Japanese name', descVi: 'Flavour description (VI)', descEn: 'Flavour description (EN)', priceL: 'Price', sizesL: 'Prices by size',
     addSize: '+ Add size', sold: 'Sold', priceHere: 'Own price', nameHere: 'Own name', samePrice: 'same as main price', branchesL: 'By branch',
-    moveUp: 'Up', moveDown: 'Down', delItem: 'Delete item', delQ: 'Delete this item from the menu at all 3 branches?', yesDel: 'Delete', featuredL: 'Show "Featured" tag', done: 'Done',
+    moveUp: 'Up', moveDown: 'Down', delItem: 'Delete item', delQ: 'Delete this item from the menu at all 3 branches?', yesDel: 'Delete', featuredL: 'Best seller (shows a "Best seller" tag)', done: 'Done',
+    bestTitle: 'Best sellers', bestNote: 'Shown at the top of the menu with a "Best seller" tag. Write a flavour description so guests can read it when they tap the dish.', bestAdd: 'Add a best seller', bestPick: 'Choose a dish from the menu…', bestNew: 'Not on the menu yet? Add the dish (with a photo) in its category below, then tick "Best seller".', bestRemove: 'Remove from best sellers', bestEdit: 'Edit dish', bestNone: 'No best sellers yet.',
+    br_dlv: 'Delivery links', br_dlvNote: 'Leave an app empty if this branch is not on it.', br_photos: 'Space photos (up to 3)',
     newDish: 'New item', needName: 'Needs a Vietnamese name', needPrice: 'Needs a price', hiddenAll: 'Not sold at any branch',
     br_short: 'Display name', br_area: 'Area', br_a1: 'Address (line 1)', br_a2: 'Address (line 2)', br_phone: 'Phone', br_lunch: 'Lunch hours', br_dinner: 'Dinner hours', br_map: 'Google Maps link',
     story_k: 'Small label', story_t: 'Title', story_b: 'Text', caption: 'Caption', storyN: 'Part',
@@ -851,8 +861,8 @@ const T = {
 };
 // Human names for each editable text on the site (content/site.json → text.*)
 const TEXT_LABELS = {
-  vi: { reserve: 'Nút "Đặt bàn"', heroTitle: 'Khẩu hiệu dưới chữ MUGI', aboutLead: 'Đoạn chính', aboutSide: 'Đoạn phụ', aboutSub: 'Dòng giới thiệu', ourStory: 'Tiêu đề trang', spaceHeading: 'Tiêu đề', bandTitle: 'Tiêu đề', bandBody: 'Nội dung', menuBandTitle: 'Tiêu đề khung đặt bàn', reserveTitle: 'Tiêu đề ô Đặt bàn', findUs: 'Tiêu đề trang', lunch: 'Chữ "Trưa"', dinner: 'Chữ "Tối"', addressLabel: 'Nhãn "Địa chỉ"', phoneLabel: 'Nhãn "Điện thoại"', openInMaps: 'Nút Google Maps', menuHere: 'Nút "Thực đơn cơ sở này"', menuTitle: 'Tiêu đề trang', menuSub: 'Dòng giới thiệu', menuNote: 'Ghi chú cạnh nút nhà hàng', restaurantLabel: 'Nhãn "Nhà hàng"', featuredTag: 'Nhãn "Nổi bật"', toppings: 'Tiêu đề "Topping thêm"', promoHeading: 'Tiêu đề trang', newsSub: 'Dòng giới thiệu', newsEmptyTitle: 'Tiêu đề', newsEmpty: 'Nội dung', careersTitle: 'Tiêu đề trang', careersSub: 'Dòng giới thiệu', careersEmptyTitle: 'Tiêu đề', careersEmpty: 'Nội dung', contactTitle: 'Tiêu đề phần Liên hệ', contactSub: 'Dòng giới thiệu', callTitle: 'Tiêu đề ô Gọi điện', callBody: 'Nội dung ô Gọi điện', fbBody: 'Nội dung ô Facebook', footerHours: 'Nhãn "Giờ mở cửa"', footerTagline: 'Câu ở chân trang' },
-  en: { reserve: '"Reserve" button', heroTitle: 'Tagline under MUGI', aboutLead: 'Main paragraph', aboutSide: 'Side paragraph', aboutSub: 'Intro line', ourStory: 'Page title', spaceHeading: 'Heading', bandTitle: 'Heading', bandBody: 'Text', menuBandTitle: 'Reservation band heading', reserveTitle: 'Reservation box heading', findUs: 'Page title', lunch: '"Lunch" label', dinner: '"Dinner" label', addressLabel: '"Address" label', phoneLabel: '"Phone" label', openInMaps: 'Google Maps button', menuHere: '"Menu for this branch" button', menuTitle: 'Page title', menuSub: 'Intro line', menuNote: 'Note beside the restaurant buttons', restaurantLabel: '"Restaurant" label', featuredTag: '"Featured" tag', toppings: '"Toppings" heading', promoHeading: 'Page title', newsSub: 'Intro line', newsEmptyTitle: 'Heading', newsEmpty: 'Text', careersTitle: 'Page title', careersSub: 'Intro line', careersEmptyTitle: 'Heading', careersEmpty: 'Text', contactTitle: 'Contact section heading', contactSub: 'Intro line', callTitle: 'Call box heading', callBody: 'Call box text', fbBody: 'Facebook box text', footerHours: '"Hours" label', footerTagline: 'Footer tagline' },
+  vi: { reserve: 'Nút "Đặt bàn"', heroTitle: 'Khẩu hiệu dưới chữ MUGI', aboutLead: 'Đoạn chính', aboutSide: 'Đoạn phụ', aboutSub: 'Dòng giới thiệu', ourStory: 'Tiêu đề trang', spaceHeading: 'Tiêu đề', bandTitle: 'Tiêu đề', bandBody: 'Nội dung', menuBandTitle: 'Tiêu đề khung đặt bàn', reserveTitle: 'Tiêu đề ô Đặt bàn', findUs: 'Tiêu đề trang', lunch: 'Chữ "Trưa"', dinner: 'Chữ "Tối"', addressLabel: 'Nhãn "Địa chỉ"', phoneLabel: 'Nhãn "Điện thoại"', openInMaps: 'Nút Google Maps', menuHere: 'Nút "Thực đơn cơ sở này"', menuTitle: 'Tiêu đề trang', menuSub: 'Dòng giới thiệu', menuNote: 'Ghi chú cạnh nút cơ sở', restaurantLabel: 'Nhãn "Cơ sở"', featuredTag: 'Nhãn "Bán chạy"', bestSellers: 'Tiêu đề "Món bán chạy"', delivery: 'Nhãn "Đặt giao hàng"', toppings: 'Tiêu đề "Topping thêm"', promoHeading: 'Tiêu đề trang', newsSub: 'Dòng giới thiệu', newsEmptyTitle: 'Tiêu đề', newsEmpty: 'Nội dung', careersTitle: 'Tiêu đề trang', careersSub: 'Dòng giới thiệu', careersEmptyTitle: 'Tiêu đề', careersEmpty: 'Nội dung', contactTitle: 'Tiêu đề phần Liên hệ', contactSub: 'Dòng giới thiệu', callTitle: 'Tiêu đề ô Gọi điện', callBody: 'Nội dung ô Gọi điện', fbBody: 'Nội dung ô Facebook', footerHours: 'Nhãn "Giờ mở cửa"', footerTagline: 'Câu ở chân trang' },
+  en: { reserve: '"Reserve" button', heroTitle: 'Tagline under MUGI', aboutLead: 'Main paragraph', aboutSide: 'Side paragraph', aboutSub: 'Intro line', ourStory: 'Page title', spaceHeading: 'Heading', bandTitle: 'Heading', bandBody: 'Text', menuBandTitle: 'Reservation band heading', reserveTitle: 'Reservation box heading', findUs: 'Page title', lunch: '"Lunch" label', dinner: '"Dinner" label', addressLabel: '"Address" label', phoneLabel: '"Phone" label', openInMaps: 'Google Maps button', menuHere: '"Menu for this branch" button', menuTitle: 'Page title', menuSub: 'Intro line', menuNote: 'Note beside the restaurant buttons', restaurantLabel: '"Restaurant" label', featuredTag: '"Best seller" tag', bestSellers: '"Best sellers" heading', delivery: '"Order delivery" label', toppings: '"Toppings" heading', promoHeading: 'Page title', newsSub: 'Intro line', newsEmptyTitle: 'Heading', newsEmpty: 'Text', careersTitle: 'Page title', careersSub: 'Intro line', careersEmptyTitle: 'Heading', careersEmpty: 'Text', contactTitle: 'Contact section heading', contactSub: 'Intro line', callTitle: 'Call box heading', callBody: 'Call box text', fbBody: 'Facebook box text', footerHours: '"Hours" label', footerTagline: 'Footer tagline' },
 };
 // Banner photos sit behind each page's title; some are reused further down the page.
 const IMAGE_LABELS = { vi: { hero: 'Ảnh bìa (toàn màn hình)', about1: 'Ảnh giới thiệu (lớn)', about2: 'Ảnh giới thiệu (nhỏ)', bandHome: 'Ảnh đầu trang', bandAbout: 'Ảnh đầu trang và khung đặt bàn', bandMenu: 'Ảnh đầu trang và khung đặt bàn', newsEmpty: 'Ảnh đầu trang (và khi chưa có bài)', careersEmpty: 'Ảnh đầu trang (và khi chưa có tin)' }, en: { hero: 'Cover photo (full screen)', about1: 'Intro photo (large)', about2: 'Intro photo (small)', bandHome: 'Banner photo', bandAbout: 'Banner and reservation band photo', bandMenu: 'Banner and reservation band photo', newsEmpty: 'Banner photo (also shown when there are no posts)', careersEmpty: 'Banner photo (also shown when there are no openings)' } };
@@ -863,7 +873,7 @@ const PAGES = {
     ['sec_common', [['t', 'reserve'], ['t', 'footerTagline', 1], ['social']]],
   ],
   menu: [
-    ['sec_head', [['t', 'menuTitle'], ['t', 'menuSub', 1], ['img', 'bandMenu'], ['t', 'restaurantLabel'], ['t', 'menuNote', 1], ['t', 'featuredTag'], ['t', 'toppings']]],
+    ['sec_head', [['t', 'menuTitle'], ['t', 'menuSub', 1], ['img', 'bandMenu'], ['t', 'restaurantLabel'], ['t', 'menuNote', 1], ['t', 'featuredTag'], ['t', 'bestSellers'], ['t', 'delivery'], ['t', 'toppings']]],
     ['sec_menu', [['menu']]],
     ['sec_band', [['t', 'menuBandTitle'], ['t', 'bandBody', 1]]],
   ],
@@ -895,7 +905,8 @@ const pageOf = gk => {
 };
 const PAGE_KEYS = Object.keys(PAGES);
 // Footer icons, in the order the site shows them (content/site.json → social).
-const SOCIAL_NETS = [['facebook', 'Facebook', 'https://www.facebook.com/…'], ['zalo', 'Zalo', 'https://zalo.me/…'], ['instagram', 'Instagram', 'https://www.instagram.com/…'], ['tiktok', 'TikTok', 'https://www.tiktok.com/@…'], ['youtube', 'YouTube', 'https://www.youtube.com/@…']];
+const DELIVERY_APPS = [['grab', 'GrabFood', 'https://food.grab.com/…'], ['shopeefood', 'ShopeeFood', 'https://spf.shopee.vn/…'], ['capichi', 'Capichi', 'https://capichideliveryapp.app.link/…'], ['deliveryk', 'DeliveryK', 'https://www.deliveryk.com/shops/…']];
+const SOCIAL_NETS = [['facebook', 'Facebook', 'https://www.facebook.com/…'], ['zalo', 'Zalo', 'https://zalo.me/…'], ['instagram', 'Instagram', 'https://www.instagram.com/…'], ['tiktok', 'TikTok', 'https://www.tiktok.com/@…'], ['threads', 'Threads', 'https://www.threads.com/@…'], ['youtube', 'YouTube', 'https://www.youtube.com/@…']];
 const LANGS = ['vi', 'en', 'ja'];
 
 /* ════════════════ state ════════════════ */
@@ -1825,7 +1836,14 @@ function renderFieldItem([kind, a, b]) {
       ${fText(['story', i, 'kicker', L()], t('story_k'))}${fText(['story', i, 'title', L()], t('story_t'))}${fText(['story', i, 'body', L()], t('story_b'), 1)}
       ${photoField({ path: { p: ['story', i, 'photo'], value: s.photo }, pos: s.pos, posPath: ['story', i, 'pos'], name: s.id, note: t('altFromTitle') })}</div></div>`).join('');
   if (kind === 'branches') return S.draft.locations.map((l, i) => `<div class="fsec2" style="padding-top:4px" id="w-locations.${i}"><h3 style="font-size:16px">${esc(l.short)}${changedMark(['locations', i])}</h3><div class="stack">
-      ${[['short', 'br_short'], ['area', 'br_area'], ['addressLine1', 'br_a1'], ['addressLine2', 'br_a2'], ['phone', 'br_phone'], ['lunch', 'br_lunch'], ['dinner', 'br_dinner'], ['mapUrl', 'br_map']].map(([k, lab]) => fText(['locations', i, k], t(lab))).join('')}</div></div>`).join('');
+      ${[['short', 'br_short'], ['area', 'br_area'], ['addressLine1', 'br_a1'], ['addressLine2', 'br_a2'], ['phone', 'br_phone'], ['lunch', 'br_lunch'], ['dinner', 'br_dinner'], ['mapUrl', 'br_map']].map(([k, lab]) => fText(['locations', i, k], t(lab))).join('')}
+      <div class="fl"><span class="lab">${t('br_dlv')}</span><small class="muted">${t('br_dlvNote')}</small>
+        ${DELIVERY_APPS.map(([app, name, ph]) => { const id = `f-dlv-${i}-${app}`, v = ((l.delivery || []).find(x => x.app === app) || {}).url || '';
+          return `<label for="${id}" style="font-size:13px">${name}</label><input id="${id}" type="url" inputmode="url" data-dlv="${i}" data-app="${app}" value="${esc(v)}" placeholder="${ph}">${v && !/^https:\/\//.test(v) ? `<span class="need">${t('v_url')}</span>` : ''}`; }).join('')}</div>
+      <div class="fl"><span class="lab">${t('br_photos')}${changedMark(['locations', i, 'photos'])}</span>
+        ${[0, 1, 2].map(j => { const src = (l.photos || [])[j] || '';
+          return photoField({ path: { p: ['locations', i, 'photos', j], value: src }, name: 'branch-' + l.slug + '-' + (j + 1), note: t('photoSize') })
+            + (src ? `<button type="button" class="linkbtn" data-act="bphotoDel" data-i="${i}" data-j="${j}" style="align-self:flex-start">${t('removePhoto')}</button>` : ''); }).join('')}</div></div></div>`).join('');
   if (kind === 'menu') return vMenuEditor();
   return '';
 }
@@ -1846,6 +1864,23 @@ function itemPath(ref) {
   return ['menu', 'categories', ci, 'subgroups', si, 'items', cat.subgroups[si].items.findIndex(d => d.id === ref.id)];
 }
 const atBranch = (it, b) => ({ ...it, ...((it.at || {})[b] || {}) });
+// Best sellers: the dishes marked `featured`, with their flavour text editable in place.
+function vBestSellers() {
+  const label = c => S.lang === 'vi' ? c.labelVi : c.labelEn;
+  const cats = S.draft.menu.categories.filter(c => c.dishes);
+  const best = cats.flatMap(cat => cat.dishes.filter(d => d.featured).map(d => ({ cat, d, ref: { cat: cat.key, list: 'dishes', id: d.id } })));
+  return `<section class="fsec2 bestbox" id="w-bestsellers"><h3 style="font-size:16px">${t('bestTitle')}</h3><p class="note">${t('bestNote')}</p>
+    ${best.length ? '' : `<p class="muted">${t('bestNone')}</p>`}
+    ${best.map(({ cat, d, ref }) => { const p = itemPath(ref);
+      return `<div class="bsrow"><div class="bsh">${d.photo ? `<img src="${srcOf(d.photo)}" alt="" loading="lazy">` : '<div class="noimg"></div>'}
+        <div><b>${esc(d.nameVi || '—')}</b><small>${esc(label(cat))} · ${esc(d.price || '')}</small></div>
+        <button type="button" class="linkbtn" data-act="bestEdit" data-ref='${esc(JSON.stringify(ref))}'>${t('bestEdit')}</button>
+        <button type="button" class="linkbtn" data-act="unBest" data-ref='${esc(JSON.stringify(ref))}'>${t('bestRemove')}</button></div>
+        ${fText([...p, 'descVi'], t('descVi'), 1)}${fText([...p, 'desc'], t('descEn'), 1)}</div>`; }).join('')}
+    <div class="fl"><label for="addBest">${t('bestAdd')}</label><select id="addBest" data-act="addBest"><option value="">${t('bestPick')}</option>
+      ${cats.map(cat => `<optgroup label="${esc(label(cat))}">${cat.dishes.filter(d => !d.featured).map(d => `<option value='${esc(JSON.stringify({ cat: cat.key, list: 'dishes', id: d.id }))}'>${esc(d.nameVi)}</option>`).join('')}</optgroup>`).join('')}
+    </select></div><p class="note">${t('bestNew')}</p></section>`;
+}
 function vMenuEditor() {
   const b = S.menuBranch;
   const label = c => S.lang === 'vi' ? c.labelVi : c.labelEn;
@@ -1859,7 +1894,7 @@ function vMenuEditor() {
       <div><b>${esc(v.nameVi || '—')}</b>${hiddenAt.length ? `<small>${t('hiddenAt')}: ${hiddenAt.join(', ')}</small>` : ''}</div>
       <span class="pr">${esc(priceTxt)}</span></div>${sel ? vItemEditor(it, ref) : ''}`;
   };
-  return `<div class="fl"><span class="lab">${t('menuBranch')}</span><div class="mbranch">${BRANCHES.map(x => `<button type="button" class="pill ${b === x.id ? 'on' : ''}" data-act="mbranch" data-v="${x.id}" aria-pressed="${b === x.id}">${x.short}</button>`).join('')}</div></div>
+  return vBestSellers() + `<div class="fl"><span class="lab">${t('menuBranch')}</span><div class="mbranch">${BRANCHES.map(x => `<button type="button" class="pill ${b === x.id ? 'on' : ''}" data-act="mbranch" data-v="${x.id}" aria-pressed="${b === x.id}">${x.short}</button>`).join('')}</div></div>
   ${S.draft.menu.categories.map(cat => {
     const open = S.openCat === cat.key;
     const n = catItems(cat).length;
@@ -2486,6 +2521,13 @@ document.addEventListener('click', async ev => {
     case 'openCat': S.openCat = S.openCat === v ? null : v; S.item = null; if (S.openCat) post({ type: 'mugi:menu', loc: S.menuBranch, cat: v }); updateSite(false); return;
     case 'openItem': { const ref = JSON.parse(el.dataset.ref); S.item = S.item && S.item.id === ref.id ? null : ref; S.delAsk = false; post({ type: 'mugi:menu', loc: S.menuBranch, cat: ref.cat }); updateSite(false); return; }
     case 'closeItem': S.item = null; updateSite(false); return;
+    case 'unBest': { delete getP(S.draft, itemPath(JSON.parse(el.dataset.ref))).featured; onDraftChange(); updateSite(false); return; }
+    case 'bestEdit': {
+      const ref = JSON.parse(el.dataset.ref); S.openCat = ref.cat; S.item = ref; S.delAsk = false;
+      post({ type: 'mugi:menu', loc: S.menuBranch, cat: ref.cat }); updateSite(false);
+      document.getElementById('w-item-' + ref.id)?.scrollIntoView({ block: 'start' }); return;
+    }
+    case 'bphotoDel': { const l = S.draft.locations[+el.dataset.i]; l.photos = (l.photos || []).filter((_, j) => j !== +el.dataset.j); if (!l.photos.length) delete l.photos; onDraftChange(); updateSite(false); return; }
     case 'addItem': {
       const ref = JSON.parse(el.dataset.ref), it = newItemFor(ref);
       const cat = S.draft.menu.categories.find(c => c.key === ref.cat);
@@ -2593,6 +2635,8 @@ document.addEventListener('change', async ev => {
     const p = JSON.parse(el.dataset.path);
     if (el.checked) setP(S.draft, p, true); else delete getP(S.draft, p.slice(0, -1))[p[p.length - 1]];
     onDraftChange();
+  } else if (el.dataset.act === 'addBest' && el.value) {
+    setP(S.draft, [...itemPath(JSON.parse(el.value)), 'featured'], true); onDraftChange(); updateSite(false);
   } else if (el.dataset.bind === 'autoHide') { S.edit.data.autoHide = el.checked;
   } else if (el.tagName === 'SELECT' && el.dataset.bind) { S.edit.data[el.dataset.bind] = el.value; document.getElementById('pv').innerHTML = vPostPreview(); }
 });
@@ -2600,6 +2644,14 @@ document.addEventListener('input', ev => {
   const el = ev.target;
   if (el.dataset.m && S.modal && el.tagName === 'INPUT') { S.modal.data[el.dataset.m] = el.value; return; }
   if (el.dataset.path && el.type !== 'checkbox') { setP(S.draft, JSON.parse(el.dataset.path), el.value); onDraftChange(); return; }
+  if (el.dataset.dlv) {
+    const l = S.draft.locations[+el.dataset.dlv], app = el.dataset.app, url = el.value.trim();
+    const list = (l.delivery || []).filter(x => x.app !== app);
+    if (url) list.push({ app, url });
+    list.sort((a, b) => DELIVERY_APPS.findIndex(x => x[0] === a.app) - DELIVERY_APPS.findIndex(x => x[0] === b.app));
+    if (list.length) l.delivery = list; else delete l.delivery;
+    onDraftChange(); return;
+  }
   if (el.dataset.at) {
     const it = curItem(), b = el.dataset.at; it.at ??= {};
     const o = { ...(it.at[b] || {}) };
