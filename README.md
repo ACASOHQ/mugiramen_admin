@@ -156,6 +156,23 @@ in the `staff` table, `db/002_staff.sql`).
 Without a database (local demo), the portal keeps the old shared-password
 sign-in and keeps members in the browser.
 
+## Two people editing at once
+
+Unpublished website edits are a draft in each person's browser. Publishing
+sends the version the edit started from along with it, and the server
+combines the two (`shared/merge.mjs`, also loaded by the portal):
+
+- Changes to different things (two different dishes, a post and a price…)
+  are both kept.
+- When the same field was changed by both, nothing is published until the
+  person chooses **Keep mine** or **Take theirs**.
+- While someone has the portal open, it notices a new published version
+  within about 20 seconds, combines it with their draft, refreshes the
+  preview and says who updated the site. Fields both people changed are
+  listed in the publish dialog with the same two choices.
+- A draft left from an earlier visit is combined with the current version
+  the next time the person opens the portal.
+
 ## Not built yet
 
 Job applications are still sample data, and drafts of unpublished edits are

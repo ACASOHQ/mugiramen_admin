@@ -578,6 +578,8 @@
 </svg>
 
 <script>
+// Three-way merge of site content, the same code the API uses (shared/merge.mjs).
+const MERGE = import('./shared/merge.mjs').catch(() => null);
 /* ════════════════ sample data (reservations, applications, staff) ════════════════
    Reservations, applications and staff accounts move to a database once one is
    chosen; until then they are examples. Website content, news and jobs are real:
@@ -742,6 +744,8 @@ const T = {
     discardQ: 'Huỷ tất cả thay đổi chưa đăng?', yesDiscard: 'Huỷ thay đổi', keep: 'Giữ lại', discarded: 'Đã huỷ thay đổi',
     versions: 'Lịch sử phiên bản', viewingV: 'Đang xem phiên bản', restore: 'Khôi phục bản này', backCurrent: 'Về bản hiện tại', restored: 'Đã khôi phục phiên bản',
     noHistory: 'Chưa có phiên bản nào. Mỗi lần bấm “Đăng lên website” sẽ tạo một phiên bản tại đây, có thể xem lại và khôi phục.', pubTitle: 'Đăng lên website', pubMsg: 'Ghi chú cho phiên bản này', pubBtn: 'Đăng ngay',
+    cfTitle: 'Có người vừa sửa cùng chỗ', cfBody: 'đã đăng thay đổi ở những chỗ bạn cũng sửa. Các thay đổi khác của hai người đã được gộp lại. Với những chỗ dưới đây, chọn giữ bản nào:', cfSomeone: 'Một người khác', cfMine: 'Giữ bản của tôi', cfTheirs: 'Lấy bản của họ', cfTheirsDone: 'Đã lấy bản mới nhất. Xem lại rồi đăng nếu còn thay đổi.',
+    syncedBy: 'vừa cập nhật website. Bản nháp của bạn vẫn được giữ.', syncedNo: 'vừa cập nhật website. Bản xem trước đã được làm mới.', syncedCf: 'chỗ cả hai cùng sửa: đang giữ bản của bạn, đăng sẽ thay bản của họ.', cfPending: 'Những chỗ này người khác cũng vừa sửa. Đăng sẽ thay bản của họ bằng bản của bạn:', draftRebased: 'Website đã được cập nhật từ lần trước bạn sửa. Bản nháp của bạn đã được gộp với bản mới.', cfPost: 'Có người vừa sửa bài này. Đã tải bản mới nhất, hãy thử lại.',
     pubStep1: 'Lưu phiên bản mới', pubStep2: 'Website đang cập nhật', pubStep3: 'Đã lên website', pubLocal: 'Đã lưu vào kho mã (git)', pubDemo: 'Chế độ thử: không gửi đi đâu cả',
     pubFail: 'Chưa đăng được', unsaved: 'Đã lưu nháp trên máy này',
     before: 'Trước', after: 'Sau', added: 'Thêm mới', removed: 'Đã xoá', hiddenAt: 'Ẩn tại', price: 'Giá', name: 'Tên',
@@ -848,6 +852,8 @@ const T = {
     discardQ: 'Discard all unpublished changes?', yesDiscard: 'Discard changes', keep: 'Keep', discarded: 'Changes discarded',
     versions: 'Version history', viewingV: 'Viewing version', restore: 'Restore this version', backCurrent: 'Back to current', restored: 'Version restored',
     noHistory: 'No versions yet. Each time you press “Publish to website”, a version appears here that you can look at and restore.', pubTitle: 'Publish to website', pubMsg: 'Note for this version', pubBtn: 'Publish now',
+    cfTitle: 'Someone just edited the same thing', cfBody: 'published changes to things you also changed. Everything else from both of you has been combined. For the items below, choose which version to keep:', cfSomeone: 'Someone else', cfMine: 'Keep mine', cfTheirs: 'Take theirs', cfTheirsDone: 'Took the latest version. Review it and publish if you still have changes.',
+    syncedBy: 'just updated the website. Your draft is kept.', syncedNo: 'just updated the website. The preview has been refreshed.', syncedCf: 'items both of you changed: your version is kept for now, and publishing will replace theirs.', cfPending: 'Someone else also just changed these. Publishing replaces their version with yours:', draftRebased: 'The website was updated since you last edited. Your draft has been combined with the new version.', cfPost: 'Someone just changed this post. The latest version is loaded; please try again.',
     pubStep1: 'Save new version', pubStep2: 'Website updating', pubStep3: 'Live on the website', pubLocal: 'Committed to the code repository (git)', pubDemo: 'Demo mode: nothing is sent anywhere',
     pubFail: 'Could not publish', unsaved: 'Draft saved on this device',
     before: 'Before', after: 'After', added: 'Added', removed: 'Removed', hiddenAt: 'Hidden at', price: 'Price', name: 'Name',
@@ -1009,7 +1015,7 @@ const API = {
       throw new Error(t('offlineShort'));
     }
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error(data.error || r.statusText); e.errors = data.errors; e.code = data.code; throw e; }
+    if (!r.ok) { const e = new Error(data.error || r.statusText); e.errors = data.errors; e.code = data.code; e.data = data; throw e; }
     return data;
   },
   live: () => !!S.server,
@@ -1176,6 +1182,15 @@ function afterLogin() {
   if (!API.live()) { if (!S.content.news.length) S.content.news = clone(DEMO_NEWS); if (!S.content.jobs.length) S.content.jobs = clone(DEMO_JOBS); }
   const saved = store.get('mugi_site_draft');
   S.draft = saved && saved.base === hashOf(S.content) ? saved.draft : clone(S.content);
+  // the site changed since this draft was made: combine the draft with the new version
+  if (saved && saved.base !== hashOf(S.content) && saved.baseContent) MERGE.then(m => {
+    if (!m || !S.authed) return;
+    const r = m.merge3(saved.baseContent, saved.draft, S.content, 'mine');
+    if (same(stripPosts(r.value), stripPosts(S.content))) return saveDraft();
+    S.draft = { ...r.value, news: clone(S.content.news), jobs: clone(S.content.jobs) };
+    S.syncConflicts = r.conflicts.filter(p => p[0] !== 'news' && p[0] !== 'jobs');
+    saveDraft(); toast(t('draftRebased')); refreshAfterSync();
+  });
   S.view = isStaff() ? 'reservations' : 'overview';
   bookings = dbOn() ? [] : clone(SAMPLE_BOOKINGS);
   applications = dbOn() ? [] : clone(SAMPLE_APPS);
@@ -1189,19 +1204,29 @@ const hashOf = c => { const s = JSON.stringify({ ...c, news: 0, jobs: 0 }); let 
 
 // One publish = one version (a git commit on the server). `files` are the new
 // photos the content refers to.
-async function publishContent(next, message) {
+// `base` is the version this edit started from: if someone else published in
+// the meantime, the server combines both (409 'conflict' when the same field
+// changed on both sides, unless `force`).
+async function publishContent(next, message, { force } = {}) {
   const used = JSON.stringify(next);
   const files = Object.entries(S.pending).filter(([p]) => used.includes(p)).map(([path, f]) => ({ path, data: f.b64 }));
-  let sha;
-  if (API.live()) ({ sha } = await API.call('POST', 'publish', { content: next, files, message, authorName: S.me.name }));
-  else {
+  let sha, published = next;
+  if (API.live()) {
+    const r = await API.call('POST', 'publish', { content: next, base: S.content, force: !!force, files, message, authorName: S.me.name });
+    sha = r.sha; if (r.content) published = r.content;
+  } else {
     sha = Math.random().toString(16).slice(2, 9);
     S.demoHistory.unshift({ sha, author: S.me.name, date: new Date().toISOString(), message, content: clone(next) });
   }
   // Keep unpublished website edits, but take the newly published version as their base.
-  const draftChanged = !same(stripPosts(S.draft), stripPosts(S.content));
-  S.content = clone(next);
-  if (draftChanged) { S.draft.news = clone(next.news); S.draft.jobs = clone(next.jobs); } else S.draft = clone(next);
+  const prev = S.content;
+  const sentDraft = same(stripPosts(S.draft), stripPosts(next));
+  const draftChanged = !same(stripPosts(S.draft), stripPosts(prev));
+  S.content = clone(published);
+  if (sentDraft || !draftChanged) S.draft = clone(published);
+  else if (published === next) { S.draft.news = clone(published.news); S.draft.jobs = clone(published.jobs); }
+  else { const m = await MERGE; S.draft = m ? m.merge3(prev, S.draft, published, 'mine').value : S.draft; S.draft.news = clone(published.news); S.draft.jobs = clone(published.jobs); }
+  if (sentDraft) S.syncConflicts = null;
   saveDraft();
   if (API.live()) for (const f of files) delete S.pending[f.path];
   return sha;
@@ -1209,7 +1234,8 @@ async function publishContent(next, message) {
 const stripPosts = c => ({ ...c, news: 0, jobs: 0 });
 function saveDraft() {
   const dirty = !same(stripPosts(S.draft), stripPosts(S.content));
-  store.set('mugi_site_draft', dirty ? { base: hashOf(S.content), draft: S.draft } : undefined);
+  store.set('mugi_site_draft', dirty ? { base: hashOf(S.content), baseContent: S.content, draft: S.draft } : undefined);
+  if (!dirty) S.syncConflicts = null;
 }
 
 /* ════════════════ photos ════════════════ */
@@ -2123,7 +2149,9 @@ function watchServer() {
   if (!S.serverExpected) return;
   netTimer = setTimeout(async () => {
     let ok = false;
+    const head = S.server?.head;
     try { S.server = await API.call('GET', 'status'); ok = true; } catch {}
+    if (ok && S.authed && head && S.server.head && S.server.head !== head) syncPublished();
     if (ok === !!S.offline) {
       S.offline = !ok;
       if (ok && !S.authed) return boot();
@@ -2250,6 +2278,69 @@ function updateSite(navTo = true) {
   updateChanges();
   fitDevice();
 }
+// Someone else published: take their version as the new base, keep this
+// person's unpublished edits on top, and say so.
+async function syncPublished() {
+  if (S.syncing || S.modal?.busy || !API.live()) return;
+  S.syncing = true;
+  try {
+    const current = await API.call('GET', 'content');
+    if (same(current, S.content)) return;
+    const prev = S.content, dirty = !same(stripPosts(S.draft), stripPosts(prev));
+    let conflicts = [];
+    if (dirty) {
+      const m = await MERGE; if (!m) return;
+      const r = m.merge3(prev, S.draft, current, 'mine');
+      S.draft = { ...r.value, news: clone(current.news), jobs: clone(current.jobs) };
+      conflicts = r.conflicts.filter(p => p[0] !== 'news' && p[0] !== 'jobs');
+      S.syncConflicts = [...(S.syncConflicts || []), ...conflicts];
+    } else S.draft = clone(current);
+    S.content = clone(current); saveDraft();
+    const by = (await API.call('GET', 'history').catch(() => []))[0];
+    const who = by && by.author !== S.me?.name ? by.author : t('cfSomeone');
+    toast(`${who} ${dirty ? t('syncedBy') : t('syncedNo')}${conflicts.length ? ` ${conflicts.length} ${t('syncedCf')}` : ''}`);
+    refreshAfterSync();
+  } catch {} finally { S.syncing = false; }
+}
+function refreshAfterSync() {
+  pushPreview(true); updateChanges();
+  if (S.modal || S.edit) return;
+  // redraw, keeping the cursor where it was (that field keeps this person's own text)
+  const a = document.activeElement, id = a && a.id, sel = a && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
+  S.view === 'site' ? updateSite(false) : render();
+  const el = id && document.getElementById(id);
+  if (el && el !== document.activeElement) { el.focus({ preventScroll: true }); if (sel) try { el.setSelectionRange(...sel); } catch {} }
+}
+// Paths from shared/merge.mjs name list items by their id (or key/slug).
+const pathIdOf = x => x && (x.id ?? x.key ?? x.slug);
+function getByPath(o, p) {
+  for (const k of p) { if (o == null) return undefined; o = Array.isArray(o) ? o.find(x => String(pathIdOf(x)) === k) : o[k]; }
+  return o;
+}
+function setByPath(o, p, v) {
+  const parent = getByPath(o, p.slice(0, -1)), k = p[p.length - 1];
+  if (parent == null) return;
+  if (Array.isArray(parent)) {
+    const i = parent.findIndex(x => String(pathIdOf(x)) === k);
+    if (v === undefined) { if (i >= 0) parent.splice(i, 1); } else if (i >= 0) parent[i] = clone(v); else parent.push(clone(v));
+  } else if (v === undefined) delete parent[k]; else parent[k] = clone(v);
+}
+// A conflict path from shared/merge.mjs, in words: "Tonkotsu Ramen · price".
+function conflictLabel(p) {
+  const c = S.draft, l = L();
+  if (p[0] === 'text') return `${(TEXT_LABELS[l] || TEXT_LABELS.vi)[p[1]] || p[1]}${p[2] ? ' (' + p[2] + ')' : ''}`;
+  if (p[0] === 'images') return `${(IMAGE_LABELS[l] || IMAGE_LABELS.vi)[p[1]] || p[1]}`;
+  if (p[0] === 'locations') { const b = (c.locations || []).find(x => x.slug === p[1]); return [b ? b.short : p[1], ...p.slice(2)].join(' · '); }
+  if (p[0] === 'menu' && p[1] === 'categories') {
+    const cat = (c.menu.categories || []).find(x => x.key === p[2]);
+    const list = cat && cat[p[3]], it = list && list.find(x => String(x.id) === p[4]);
+    const sub = p[3] === 'subgroups' && it && p[5] === 'items' ? (it.items || []).find(x => String(x.id) === p[6]) : null;
+    const name = (sub || it) ? (sub || it).nameVi || (sub || it).nameEn || (sub || it).id : p.slice(2, 5).join(' › ');
+    return [name, ...p.slice(sub ? 7 : 5)].join(' · ');
+  }
+  return p.join(' › ');
+}
+const conflictList = ps => `<ul>${[...new Set(ps.map(conflictLabel))].slice(0, 12).map(x => `<li>${esc(x)}</li>`).join('')}${ps.length > 12 ? '<li>…</li>' : ''}</ul>`;
 function updateChanges() {
   const bar = document.getElementById('site-changes');
   if (bar) bar.innerHTML = changesBar();
@@ -2285,6 +2376,8 @@ function vModal() {
     <div class="dh"><div><span class="num">${ch.length} ${t('changesN')}</span><h2 id="dlg-t">${m.type === 'publish' ? t('pubTitle') : t('review')}</h2></div><button class="x" data-act="closeModal" aria-label="Close" ${m.busy ? 'disabled' : ''}>×</button></div>
     <div class="db">
       ${m.errors ? `<div class="errs" role="alert"><b>${t('pubFail')}</b><ul>${m.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
+      ${m.conflict ? `<div class="errs" role="alert"><b>${t('cfTitle')}</b><p style="margin:6px 0">${esc(m.conflict.by?.author || t('cfSomeone'))} ${t('cfBody')}</p>${conflictList(m.conflict.list)}</div>`
+        : m.type === 'publish' && !done && S.syncConflicts?.length ? `<div class="errs"><p style="margin:0 0 6px">${t('cfPending')}</p>${conflictList(S.syncConflicts)}</div>` : ''}
       ${done ? `<div class="steps">
           <div class="${done >= 1 ? 'done' : 'run'}"><i>${done >= 1 ? '✓' : ''}</i>${t('pubStep1')} ${m.sha ? `<code style="color:var(--gold)">${esc(m.sha)}</code>` : ''}</div>
           <div class="${done >= 2 ? 'done' : done === 1 ? 'run' : ''}"><i>${done >= 2 ? '✓' : ''}</i>${t('pubStep2')}</div>
@@ -2294,6 +2387,8 @@ function vModal() {
       ${m.type === 'publish' && !done ? `<div class="fl" style="margin-top:14px"><label for="pub-msg">${t('pubMsg')}</label><input id="pub-msg" value="${esc(m.message)}"></div>` : ''}
     </div>
     <div class="df">${done ? `<button class="cta sm" data-act="closeModal" ${m.busy ? 'disabled' : ''}>${t('done')}</button>`
+      : m.type === 'publish' && m.conflict ? `<button class="cta ghost sm" data-act="pubTheirs" ${m.busy ? 'disabled' : ''}>${t('cfTheirs')}</button><button class="cta red sm" data-act="pubMine" ${m.busy ? 'disabled' : ''}>${t('cfMine')}</button>`
+      : m.type === 'publish' && S.syncConflicts?.length ? `<button class="cta ghost sm" data-act="closeModal">${t('keep')}</button><button class="cta ghost sm" data-act="syncTheirs">${t('cfTheirs')}</button><button class="cta red sm" data-act="doPublish">${t('cfMine')}</button>`
       : m.type === 'publish' ? `<button class="cta ghost sm" data-act="closeModal">${t('keep')}</button><button class="cta red sm" data-act="doPublish">${t('pubBtn')}</button>`
       : `<button class="cta red sm" data-act="publishSite">${t('publishSite')}</button>`}</div></div>`;
   }
@@ -2403,7 +2498,7 @@ async function savePost(status) {
     const sha = await publishContent(next, `${kind === 'job' ? 'Careers' : 'News'}: ${status === 'published' ? 'publish' : 'hide'} “${item.title.vi}”`);
     toast(`${status === 'published' ? t('published') : t('hiddenT')} · ${sha}`);
     return true;
-  } catch (e) { toast(t('pubFail') + ': ' + (e.errors || [e.message]).join('; ')); return false; }
+  } catch (e) { if (e.code === 'conflict') { await syncPublished(); toast(t('cfPost')); return false; } toast(t('pubFail') + ': ' + (e.errors || [e.message]).join('; ')); return false; }
 }
 async function setItemStatus(list, id, status) {
   const next = clone(S.content), it = next[list].find(x => x.id === id);
@@ -2412,7 +2507,7 @@ async function setItemStatus(list, id, status) {
   try {
     const sha = await publishContent(next, `${list === 'jobs' ? 'Careers' : 'News'}: ${status === null ? 'delete' : status === 'hidden' ? 'hide' : 'show'} “${it.title.vi}”`);
     toast(`${status === null ? t('deleted') : status === 'hidden' ? t('hiddenT') : t('published')} · ${sha}`);
-  } catch (e) { toast(t('pubFail') + ': ' + e.message); }
+  } catch (e) { if (e.code === 'conflict') { await syncPublished(); toast(t('cfPost')); } else toast(t('pubFail') + ': ' + e.message); }
   render();
 }
 
@@ -2590,18 +2685,42 @@ document.addEventListener('click', async ev => {
       const pages = [...new Set(siteChanges().map(g => pageOf(g.gk)))].map(p => T.en['pg_' + p]);
       S.modal = { type: 'publish', message: `Website: ${pages.join(', ')} (${siteChanges().length} changes)` }; renderOverlay(); setTimeout(() => document.getElementById('pub-msg')?.focus(), 50); return;
     }
+    case 'syncTheirs': {
+      // fields both changed, found while syncing: put back the published value
+      for (const p of S.syncConflicts || []) setByPath(S.draft, p, getByPath(S.content, p));
+      S.syncConflicts = null; saveDraft(); closeModal(); pushPreview(true); updateChanges(); toast(t('cfTheirsDone'));
+      return;
+    }
+    case 'pubTheirs': {
+      // their version wins where both changed; everything else of mine stays
+      const m = S.modal; m.busy = true; renderOverlay();
+      try {
+        const [current, lib] = await Promise.all([API.call('GET', 'content'), MERGE]);
+        S.draft = { ...lib.merge3(S.content, S.draft, current, 'theirs').value, news: clone(current.news), jobs: clone(current.jobs) };
+        S.content = clone(current); S.syncConflicts = null; saveDraft();
+        m.busy = false; closeModal(); pushPreview(true); updateChanges(); toast(t('cfTheirsDone'));
+      } catch (e) { m.busy = false; m.errors = [e.message]; renderOverlay(); }
+      return;
+    }
+    case 'pubMine':
     case 'doPublish': {
       const m = S.modal; m.message = document.getElementById('pub-msg')?.value || m.message;
+      const force = a === 'pubMine';
       const problems = validateSite(S.draft);
       if (problems.length) { m.errors = problems; renderOverlay(); return; }
-      m.busy = true; m.errors = null; m.step = 0.5; renderOverlay();
+      m.busy = true; m.errors = null; m.conflict = null; m.step = 0.5; renderOverlay();
       try {
-        m.sha = await publishContent(clone(S.draft), m.message);
+        m.sha = await publishContent(clone(S.draft), m.message, { force });
         m.step = 1; renderOverlay();
         await new Promise(r => setTimeout(r, 700)); m.step = 2; renderOverlay();
         await new Promise(r => setTimeout(r, 700)); m.step = 3; m.busy = false; renderOverlay();
         pushPreview(true); updateChanges();
-      } catch (e) { m.step = 0; m.busy = false; m.errors = e.errors || [e.message]; renderOverlay(); }
+      } catch (e) {
+        m.step = 0; m.busy = false;
+        if (e.code === 'conflict') m.conflict = { list: e.data.conflicts || [], by: e.data.by };
+        else m.errors = e.errors || [e.message];
+        renderOverlay();
+      }
       return;
     }
     case 'closeModal': if (S.modal?.busy) return; closeModal(); return;
