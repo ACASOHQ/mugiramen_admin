@@ -275,6 +275,12 @@
   .ws .cat { border-bottom: 1px solid var(--line); }
   .ws .cat > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; min-height: 44px; font: 500 15px var(--sans); color: var(--ink); cursor: pointer; padding: 0; text-align: left; }
   .ws .cat > button small { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .ws .qrgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .ws .qrcard { margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; border: 1px solid var(--line); background: var(--card); padding: 10px; }
+  .ws .qrcard img { display: block; width: 120px; height: 120px; background: #fff; }
+  .ws .qrcard figcaption { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
+  .ws .qrcard small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+  .ws .qracts { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
   .ws .bestbox { border: 1px solid var(--line); background: var(--card); padding: 14px 16px; margin-bottom: 16px; }
   .ws .bsrow { border-top: 1px dotted var(--line); padding: 10px 0; display: flex; flex-direction: column; gap: 8px; }
   .ws .bsh { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; font-size: 13px; }
@@ -739,7 +745,7 @@ const T = {
     pubStep1: 'Lưu phiên bản mới', pubStep2: 'Website đang cập nhật', pubStep3: 'Đã lên website', pubLocal: 'Đã lưu vào kho mã (git)', pubDemo: 'Chế độ thử: không gửi đi đâu cả',
     pubFail: 'Chưa đăng được', unsaved: 'Đã lưu nháp trên máy này',
     before: 'Trước', after: 'Sau', added: 'Thêm mới', removed: 'Đã xoá', hiddenAt: 'Ẩn tại', price: 'Giá', name: 'Tên',
-    sec_hero: 'Ảnh bìa & khẩu hiệu', sec_about: 'Giới thiệu ngắn', sec_space: 'Không gian', sec_social: 'Mạng xã hội', sec_band: 'Khung đặt bàn', sec_story: 'Câu chuyện', sec_head: 'Đầu trang', sec_empty: 'Khi chưa có bài', sec_branches: 'Thông tin chi nhánh', sec_boxes: 'Các ô liên hệ', sec_menu: 'Món ăn & đồ uống', sec_common: 'Đầu & chân trang (mọi trang)', sec_other: 'Khác',
+    sec_hero: 'Ảnh bìa & khẩu hiệu', sec_about: 'Giới thiệu ngắn', sec_space: 'Không gian', sec_social: 'Mạng xã hội', sec_band: 'Khung đặt bàn', sec_story: 'Câu chuyện', sec_head: 'Đầu trang', sec_empty: 'Khi chưa có bài', sec_branches: 'Thông tin chi nhánh', sec_qr: 'Mã QR thực đơn tại bàn', qrNote: 'Khách quét mã để mở thực đơn của đúng cơ sở. In và đặt trên bàn.', qrView: 'Xem', qrDownload: 'Tải về', qrPrintOne: 'In mã này', qrPrintAll: 'In cả 3 mã', sec_boxes: 'Các ô liên hệ', sec_menu: 'Món ăn & đồ uống', sec_common: 'Đầu & chân trang (mọi trang)', sec_other: 'Khác',
     postsLink: 'Bài viết được quản lý ở mục Tin tức & Ưu đãi.', jobsLink: 'Tin tuyển dụng được quản lý ở mục Tuyển dụng.', goThere: 'Mở',
     menuBranch: 'Xem tại chi nhánh', addDish: '+ Thêm món', addItem: '+ Thêm đồ uống', addTopping: '+ Thêm topping', toppingsL: 'Topping thêm',
     nameVi: 'Tên tiếng Việt', nameEn: 'Tên tiếng Anh', nameJp: 'Tên tiếng Nhật', descVi: 'Mô tả hương vị (Việt)', descEn: 'Mô tả hương vị (Anh)', priceL: 'Giá chung', sizesL: 'Giá theo dung tích',
@@ -845,7 +851,7 @@ const T = {
     pubStep1: 'Save new version', pubStep2: 'Website updating', pubStep3: 'Live on the website', pubLocal: 'Committed to the code repository (git)', pubDemo: 'Demo mode: nothing is sent anywhere',
     pubFail: 'Could not publish', unsaved: 'Draft saved on this device',
     before: 'Before', after: 'After', added: 'Added', removed: 'Removed', hiddenAt: 'Hidden at', price: 'Price', name: 'Name',
-    sec_hero: 'Cover photo & tagline', sec_about: 'Short introduction', sec_space: 'The space', sec_social: 'Social links', sec_band: 'Reservation band', sec_story: 'Story', sec_head: 'Page header', sec_empty: 'When there are no posts', sec_branches: 'Branch details', sec_boxes: 'Contact boxes', sec_menu: 'Food & drinks', sec_common: 'Header & footer (every page)', sec_other: 'Other',
+    sec_hero: 'Cover photo & tagline', sec_about: 'Short introduction', sec_space: 'The space', sec_social: 'Social links', sec_band: 'Reservation band', sec_story: 'Story', sec_head: 'Page header', sec_empty: 'When there are no posts', sec_branches: 'Branch details', sec_qr: 'Table QR codes (menu)', qrNote: 'Guests scan to open that branch\'s menu. Print them and put them on the tables.', qrView: 'View', qrDownload: 'Download', qrPrintOne: 'Print this one', qrPrintAll: 'Print all 3', sec_boxes: 'Contact boxes', sec_menu: 'Food & drinks', sec_common: 'Header & footer (every page)', sec_other: 'Other',
     postsLink: 'Posts are managed under News & Offers.', jobsLink: 'Job openings are managed under Careers.', goThere: 'Open',
     menuBranch: 'Preview at branch', addDish: '+ Add dish', addItem: '+ Add drink', addTopping: '+ Add topping', toppingsL: 'Toppings',
     nameVi: 'Vietnamese name', nameEn: 'English name', nameJp: 'Japanese name', descVi: 'Flavour description (VI)', descEn: 'Flavour description (EN)', priceL: 'Price', sizesL: 'Prices by size',
@@ -879,10 +885,12 @@ const PAGES = {
     ['sec_head', [['t', 'menuTitle'], ['t', 'menuSub', 1], ['img', 'bandMenu'], ['t', 'restaurantLabel'], ['t', 'menuNote', 1], ['t', 'featuredTag'], ['t', 'bestSellers'], ['t', 'delivery'], ['t', 'toppings']]],
     ['sec_menu', [['menu']]],
     ['sec_band', [['t', 'menuBandTitle'], ['t', 'bandBody', 1]]],
+    ['sec_qr', [['qr']]],
   ],
   location: [
     ['sec_head', [['t', 'findUs'], ['t', 'contactSub', 1], ['img', 'bandHome']]],
     ['sec_branches', [['branches'], ['t', 'addressLabel'], ['t', 'phoneLabel'], ['t', 'footerHours'], ['t', 'lunch'], ['t', 'dinner'], ['t', 'openInMaps'], ['t', 'menuHere']]],
+    ['sec_qr', [['qr']]],
     ['sec_boxes', [['t', 'contactTitle'], ['t', 'callTitle'], ['t', 'callBody', 1], ['t', 'fbBody', 1], ['t', 'reserveTitle']]],
   ],
   about: [
@@ -1831,6 +1839,11 @@ function renderFieldItem([kind, a, b]) {
     const p = ['social', k], id = 'f-social-' + k;
     return `<div class="fl" id="w-social.${k}"><label for="${id}"><span>${name}</span>${changedMark(p)}</label><input id="${id}" type="url" inputmode="url" data-path='${esc(JSON.stringify(p))}' value="${esc(getP(S.draft, p) || '')}" placeholder="${ph}"></div>`;
   }).join('');
+  if (kind === 'qr') return `<p class="note">${t('qrNote')}</p><div class="qrgrid">${S.draft.locations.map(l => { const svg = `site/assets/qr/menu-${esc(l.slug)}.svg`;
+      return `<figure class="qrcard"><a href="${svg}" target="_blank" rel="noopener" aria-label="${t('qrView')} · ${esc(l.short)}"><img src="${svg}" alt="QR · ${esc(l.short)}" width="120" height="120"></a>
+        <figcaption><b>${esc(l.short)}</b><small>mugiramen.netlify.app/?branch=${esc(l.slug)}</small>
+        <span class="qracts"><a class="linkbtn" href="${svg}" target="_blank" rel="noopener">${t('qrView')}</a><a class="linkbtn" href="${svg}" download="mugi-menu-qr-${esc(l.slug)}.svg">${t('qrDownload')}</a><a class="linkbtn" href="site/qr.html?branch=${esc(l.slug)}" target="_blank" rel="noopener">${t('qrPrintOne')}</a></span></figcaption></figure>`; }).join('')}</div>
+    <a class="cta" href="site/qr.html" target="_blank" rel="noopener" style="align-self:flex-start">${t('qrPrintAll')}</a>`;
   if (kind === 'link') return `<div class="hintbox">${t(b)} <button class="linkbtn" data-act="go" data-v="${a}">${t('goThere')} →</button></div>`;
   if (kind === 'space') return S.draft.space.map((s, i) => `<div class="fl" id="w-space.${i}"><span class="lab"><span>${t('photo')} ${i + 1}</span>${changedMark(['space', i])}</span>
       ${photoField({ path: { p: ['space', i, 'src'], value: s.src }, name: 'space-' + (i + 1), note: t('altFromCaption') })}
