@@ -1853,10 +1853,10 @@ function renderFieldItem([kind, a, b]) {
       ${photoField({ path: { p: ['story', i, 'photo'], value: s.photo }, pos: s.pos, posPath: ['story', i, 'pos'], name: s.id, note: t('altFromTitle') })}</div></div>`).join('');
   if (kind === 'branches') return S.draft.locations.map((l, i) => `<div class="fsec2" style="padding-top:4px" id="w-locations.${i}"><h3 style="font-size:16px">${esc(l.short)}${changedMark(['locations', i])}</h3><div class="stack">
       ${[['short', 'br_short'], ['area', 'br_area'], ['addressLine1', 'br_a1'], ['addressLine2', 'br_a2'], ['phone', 'br_phone'], ['lunch', 'br_lunch'], ['dinner', 'br_dinner'], ['mapUrl', 'br_map']].map(([k, lab]) => fText(['locations', i, k], t(lab))).join('')}
-      <div class="fl"><span class="lab">${t('br_dlv')}</span><small class="muted">${t('br_dlvNote')}</small>
+      <div class="fl" id="w-dlv.${i}"><span class="lab">${t('br_dlv')}</span><small class="muted">${t('br_dlvNote')}</small>
         ${DELIVERY_APPS.map(([app, name, ph]) => { const id = `f-dlv-${i}-${app}`, v = ((l.delivery || []).find(x => x.app === app) || {}).url || '';
           return `<label for="${id}" style="font-size:13px">${name}</label><input id="${id}" type="url" inputmode="url" data-dlv="${i}" data-app="${app}" value="${esc(v)}" placeholder="${ph}">${v && !/^https:\/\//.test(v) ? `<span class="need">${t('v_url')}</span>` : ''}`; }).join('')}</div>
-      <div class="fl"><span class="lab">${t('br_photos')}${changedMark(['locations', i, 'photos'])}</span>
+      <div class="fl" id="w-bphotos.${i}"><span class="lab">${t('br_photos')}${changedMark(['locations', i, 'photos'])}</span>
         ${[0, 1, 2].map(j => { const src = (l.photos || [])[j] || '';
           return photoField({ path: { p: ['locations', i, 'photos', j], value: src }, name: 'branch-' + l.slug + '-' + (j + 1), note: t('photoSize') })
             + (src ? `<button type="button" class="linkbtn" data-act="bphotoDel" data-i="${i}" data-j="${j}" style="align-self:flex-start">${t('removePhoto')}</button>` : ''); }).join('')}</div></div></div>`).join('');
@@ -2202,8 +2202,16 @@ function findField(el) {
     for (const [k, v] of Object.entries(c.images)) if (v.src === s) return { page: pageOf(['images', k]), id: 'w-images.' + k };
     let i = c.story.findIndex(x => x.photo === s); if (i >= 0) return { page: 'about', id: 'w-story.' + i };
     i = c.space.findIndex(x => x.src === s); if (i >= 0) return { page: 'about', id: 'w-space.' + i };
+    i = c.locations.findIndex(b => (b.photos || []).includes(s)); if (i >= 0) return { page: 'location', id: 'w-bphotos.' + i };
     for (const cat of c.menu.categories) for (const d of cat.dishes || []) if (d.photo === s || Object.values(d.at || {}).some(o => o.photo === s)) return { page: 'menu', item: { cat: cat.key, list: 'dishes', id: d.id } };
     return null;
+  }
+  const href = el.closest('a[href]')?.getAttribute('href') || '';
+  if (href) for (const [i, b] of c.locations.entries()) {
+    const d = (b.delivery || []).find(x => x.url && x.url === href);
+    if (d) return { page: 'location', id: `f-dlv-${i}-${d.app}`, fallback: 'w-dlv.' + i };
+    if (b.mapUrl && b.mapUrl === href) return { page: 'location', id: `w-locations.${i}.mapUrl` };
+    if (b.phone && href.startsWith('tel:') && href.replace(/\D/g, '').endsWith(b.phone.replace(/\D/g, '').replace(/^0/, ''))) return { page: 'location', id: `w-locations.${i}.phone` };
   }
   const txt = norm(el.innerText || el.textContent);
   if (!txt) return null;
@@ -2226,7 +2234,7 @@ function jumpTo(f) {
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   const fl = el.closest('.fl, .mi') || el; fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash');
-  const input = (f.item ? el.nextElementSibling : el)?.querySelector?.('input:not([type=file]):not([type=checkbox]), textarea');
+  const input = el.matches('input') ? el : (f.item ? el.nextElementSibling : el)?.querySelector?.('input:not([type=file]):not([type=checkbox]), textarea');
   if (input) setTimeout(() => input.focus({ preventScroll: true }), 300);
 }
 
