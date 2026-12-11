@@ -332,6 +332,25 @@
   .ws .steps .done i { background: var(--ok); border-color: var(--ok); color: #fff; }
   .ws .steps .run i { border-color: var(--gold); border-top-color: transparent; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  /* ── loading states (one set, used everywhere) ──
+     .spin: a small spinner; .sk: a grey placeholder bar; .is-busy: a button
+     whose action is waiting on the server; .loaderr: data that couldn't load. */
+  .ws .spin, .bootsplash .spin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; animation: spin .7s linear infinite; vertical-align: -2px; flex: none; }
+  .ws .is-busy { cursor: progress !important; pointer-events: none; opacity: .85; }
+  .ws .is-busy::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; animation: spin .7s linear infinite; vertical-align: -2px; flex: none; }
+  .ws .sk { display: inline-block; height: 12px; width: 100%; border-radius: 2px; background: linear-gradient(100deg, var(--paper2) 35%, var(--card) 50%, var(--paper2) 65%); background-size: 200% 100%; animation: wsShimmer 1.4s ease-in-out infinite; vertical-align: middle; }
+  .ws .sk.num { width: 44px; height: 30px; }
+  .ws .skrows { display: flex; flex-direction: column; }
+  .ws .skrow { display: grid; grid-template-columns: 56px minmax(0, 1fr) 72px 96px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .ws .skrow .sk:nth-child(2) { width: 62%; }
+  .ws .skrows.compact .skrow { grid-template-columns: 44px minmax(0, 1fr); padding: 10px 0; }
+  .ws .loaderr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 16px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--paper)); color: var(--ink); font-size: 14px; }
+  .ws .loaderr b { font-weight: 600; }
+  .ws .loaderr small { color: var(--muted); flex-basis: 100%; }
+  .ws .pvload { position: absolute; inset: 16px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 14px; pointer-events: none; }
+  .ws .pvload[hidden] { display: none; }
+  .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (prefers-reduced-motion: reduce) { .ws .spin, .ws .is-busy::before, .bootsplash .spin { animation-duration: 1.6s; } .ws .sk { animation: none; } }
   .ws .vh { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; min-height: 58px; }
   .ws .vh.in { animation: rowIn .32s ease both; animation-delay: calc(var(--i) * 40ms); }
   .ws .vh.sk span { height: 12px; background: linear-gradient(100deg, var(--paper2) 35%, var(--card) 50%, var(--paper2) 65%); background-size: 200% 100%; animation: wsShimmer 1.4s ease-in-out infinite; }
@@ -569,7 +588,7 @@
 </style>
 </head>
 <body>
-<div class="ws" id="app"></div>
+<div class="ws" id="app"><div class="bootsplash" role="status" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f6f1e8;color:#2b211b;font:14px 'Be Vietnam Pro',system-ui,sans-serif"><img src="site/assets/mugi-icon.svg" alt="" width="40" height="40"><span class="spin" aria-hidden="true"></span><span class="sr-only">Đang tải… / Loading…</span></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- colour-vision simulations for the site preview -->
   <filter id="sim-protan"><feColorMatrix values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
@@ -743,7 +762,7 @@ const T = {
     changesN: 'thay đổi chưa đăng', noChanges: 'Chưa có thay đổi', review: 'Xem thay đổi', discard: 'Huỷ thay đổi', publishSite: 'Đăng lên website',
     discardQ: 'Huỷ tất cả thay đổi chưa đăng?', yesDiscard: 'Huỷ thay đổi', keep: 'Giữ lại', discarded: 'Đã huỷ thay đổi',
     versions: 'Lịch sử phiên bản', viewingV: 'Đang xem phiên bản', restore: 'Khôi phục bản này', backCurrent: 'Về bản hiện tại', restored: 'Đã khôi phục phiên bản',
-    noHistory: 'Chưa có phiên bản nào. Mỗi lần bấm “Đăng lên website” sẽ tạo một phiên bản tại đây, có thể xem lại và khôi phục.', pubTitle: 'Đăng lên website', pubMsg: 'Ghi chú cho phiên bản này', pubBtn: 'Đăng ngay',
+    noHistory: 'Chưa có phiên bản nào. Mỗi lần bấm “Đăng lên website” sẽ tạo một phiên bản tại đây, có thể xem lại và khôi phục.', pubTitle: 'Đăng lên website', pubMsg: 'Ghi chú cho phiên bản này', pubBtn: 'Đăng ngay', loadingL: 'Đang tải…', loadFail: 'Không tải được dữ liệu.', retryL: 'Thử lại', signingIn: 'Đang đăng nhập…', pvLoading: 'Đang tải bản xem trước…',
     cfTitle: 'Có người vừa sửa cùng chỗ', cfBody: 'đã đăng thay đổi ở những chỗ bạn cũng sửa. Các thay đổi khác của hai người đã được gộp lại. Với những chỗ dưới đây, chọn giữ bản nào:', cfSomeone: 'Một người khác', cfMine: 'Giữ bản của tôi', cfTheirs: 'Lấy bản của họ', cfTheirsDone: 'Đã lấy bản mới nhất. Xem lại rồi đăng nếu còn thay đổi.',
     syncedBy: 'vừa cập nhật website. Bản nháp của bạn vẫn được giữ.', syncedNo: 'vừa cập nhật website. Bản xem trước đã được làm mới.', syncedCf: 'chỗ cả hai cùng sửa: đang giữ bản của bạn, đăng sẽ thay bản của họ.', cfPending: 'Những chỗ này người khác cũng vừa sửa. Đăng sẽ thay bản của họ bằng bản của bạn:', draftRebased: 'Website đã được cập nhật từ lần trước bạn sửa. Bản nháp của bạn đã được gộp với bản mới.', cfPost: 'Có người vừa sửa bài này. Đã tải bản mới nhất, hãy thử lại.',
     pubStep1: 'Lưu phiên bản mới', pubStep2: 'Website đang cập nhật', pubStep3: 'Đã lên website', pubLocal: 'Đã lưu vào kho mã (git)', pubDemo: 'Chế độ thử: không gửi đi đâu cả',
@@ -851,7 +870,7 @@ const T = {
     changesN: 'unpublished changes', noChanges: 'No changes yet', review: 'Review changes', discard: 'Discard', publishSite: 'Publish to website',
     discardQ: 'Discard all unpublished changes?', yesDiscard: 'Discard changes', keep: 'Keep', discarded: 'Changes discarded',
     versions: 'Version history', viewingV: 'Viewing version', restore: 'Restore this version', backCurrent: 'Back to current', restored: 'Version restored',
-    noHistory: 'No versions yet. Each time you press “Publish to website”, a version appears here that you can look at and restore.', pubTitle: 'Publish to website', pubMsg: 'Note for this version', pubBtn: 'Publish now',
+    noHistory: 'No versions yet. Each time you press “Publish to website”, a version appears here that you can look at and restore.', pubTitle: 'Publish to website', pubMsg: 'Note for this version', pubBtn: 'Publish now', loadingL: 'Loading…', loadFail: 'Couldn’t load this.', retryL: 'Try again', signingIn: 'Signing in…', pvLoading: 'Loading the preview…',
     cfTitle: 'Someone just edited the same thing', cfBody: 'published changes to things you also changed. Everything else from both of you has been combined. For the items below, choose which version to keep:', cfSomeone: 'Someone else', cfMine: 'Keep mine', cfTheirs: 'Take theirs', cfTheirsDone: 'Took the latest version. Review it and publish if you still have changes.',
     syncedBy: 'just updated the website. Your draft is kept.', syncedNo: 'just updated the website. The preview has been refreshed.', syncedCf: 'items both of you changed: your version is kept for now, and publishing will replace theirs.', cfPending: 'Someone else also just changed these. Publishing replaces their version with yours:', draftRebased: 'The website was updated since you last edited. Your draft has been combined with the new version.', cfPost: 'Someone just changed this post. The latest version is loaded; please try again.',
     pubStep1: 'Save new version', pubStep2: 'Website updating', pubStep3: 'Live on the website', pubLocal: 'Committed to the code repository (git)', pubDemo: 'Demo mode: nothing is sent anywhere',
@@ -928,6 +947,8 @@ const LANGS = ['vi', 'en', 'ja'];
 
 /* ════════════════ state ════════════════ */
 const S = {
+  // loading state of data fetched from the server: undefined | 'loading' | 'ok' | 'error'
+  ld: {}, ldErr: {},
   authed: false, lang: 'vi', role: 'owner', staffBranch: 'golden-palace', view: 'overview',
   server: null, token: null, me: { name: 'Linh', email: 'linh@mugi.vn' },
   content: null, draft: null, pending: {}, demoHistory: [],
@@ -983,9 +1004,26 @@ function applyMe(me) {
   store.set('mugi_me', S.me);
 }
 const inviteUrl = tok => `${location.origin}${location.pathname}#invite=${tok}`;
+// Track a first load so screens can tell "loading" from "empty" from "failed".
+// Later background refreshes keep showing the data already there.
+async function tracked(key, fn) {
+  const first = S.ld[key] !== 'ok';
+  if (first) { S.ld[key] = 'loading'; S.ldErr[key] = ''; }
+  try { const r = await fn(); S.ld[key] = 'ok'; return r; }
+  catch (e) { if (first) { S.ld[key] = 'error'; S.ldErr[key] = e.message; } throw e; }
+}
+const isLoading = k => S.ld[k] === 'loading' || S.ld[k] === undefined;
+const loadFailed = k => S.ld[k] === 'error';
+const skRows = (n = 4, compact) => `<div class="skrows${compact ? ' compact' : ''}" aria-busy="true"><span class="sr-only">${t('loadingL')}</span>${'<div class="skrow" aria-hidden="true"><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>'.repeat(n)}</div>`;
+const skNum = () => `<span class="sk num" aria-hidden="true"></span><span class="sr-only">${t('loadingL')}</span>`;
+const loadErr = k => `<div class="loaderr" role="alert"><b>${t('loadFail')}</b><button class="cta ghost sm" data-act="retryLoad" data-v="${k}">${t('retryL')}</button>${S.ldErr[k] ? `<small>${esc(S.ldErr[k])}</small>` : ''}</div>`;
+// What a data area shows: placeholders, the error, or the content.
+const ldView = (k, content, n, compact) => loadFailed(k) ? loadErr(k) : isLoading(k) ? skRows(n, compact) : content();
+// Bookings are read for the booking window, which comes from the settings.
+const loadSettingsThenBookings = () => loadServerSettings().catch(() => {}).then(() => loadBookings()).catch(() => {});
 async function loadMembers() {
-  if (!accountsOn() || !canDo('members')) return;
-  const list = await API.call('GET', 'staff');
+  if (!accountsOn() || !canDo('members')) { S.ld.members = 'ok'; return; }
+  const list = await tracked('members', () => API.call('GET', 'staff'));
   users = list.filter(u => u.status !== 'pending');
   S.pendingSignups = list.filter(u => u.status === 'pending').map(u => ({ id: u.id, name: u.name, email: u.email, branch: u.branch, date: (u.createdAt || '').slice(0, 10) }));
 }
@@ -1064,9 +1102,9 @@ let bookingTimer, settingsTimer;
 // Loads a month back to the end of the booking window (and around `day`,
 // when browsing further). Returns bookings not seen before this session.
 async function loadBookings(day = 0) {
-  if (!dbOn()) { if (!bookings.length) bookings = clone(SAMPLE_BOOKINGS); return []; }
+  if (!dbOn()) { if (!bookings.length) bookings = clone(SAMPLE_BOOKINGS); S.ld.bookings = 'ok'; return []; }
   const from = iso(dayAt(Math.min(-30, day - 7))), to = iso(dayAt(Math.max(+settings.booking.daysAhead + 1, day + 7)));
-  const rows = (await API.call('GET', `reservations?from=${from}&to=${to}`)).map(fromRow);
+  const rows = (await tracked('bookings', () => API.call('GET', `reservations?from=${from}&to=${to}`))).map(fromRow);
   const fresh = S.seenIds ? rows.filter(b => !S.seenIds.has(b.id)) : [];
   S.seenIds = new Set([...(S.seenIds || []), ...rows.map(b => b.id)]);
   S.bRange = { from, to };
@@ -1163,8 +1201,9 @@ async function saveBooking() {
 }
 // Booking rules and branch contacts live on the server once it has a database.
 async function loadServerSettings() {
-  if (!API.live()) return;
-  try { const s = await API.call('GET', 'settings'); settings.booking = { ...settings.booking, ...s.booking }; settings.notify = s.notify; settings.allowSignup = s.access.allowSignup; } catch {}
+  if (!API.live()) { S.ld.settings = 'ok'; return; }
+  const s = await tracked('settings', () => API.call('GET', 'settings'));
+  settings.booking = { ...settings.booking, ...s.booking }; settings.notify = s.notify; settings.allowSignup = s.access.allowSignup;
 }
 function saveServerSettings() {
   if (!dbOn()) return;
@@ -1197,8 +1236,10 @@ function afterLogin() {
   if (accountsOn()) { users = []; S.pendingSignups = []; }
   render();
   if (S.firstOwner) { S.firstOwner = false; toast(t('firstOwner')); }
-  loadMembers().then(() => document.getElementById('nav') && (document.getElementById('nav').innerHTML = vNav())).catch(() => {});
-  loadServerSettings().then(() => loadBookings()).then(() => { if (S.authed) { render(); watchBookings(); } }).catch(e => toast(e.message));
+  S.ld = {}; S.ldErr = {};
+  const redraw = () => { if (S.authed && !S.modal && !S.edit) render(); };
+  loadMembers().catch(() => {}).finally(redraw);
+  loadSettingsThenBookings().finally(() => { redraw(); if (S.authed) watchBookings(); });
 }
 const hashOf = c => { const s = JSON.stringify({ ...c, news: 0, jobs: 0 }); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
 
@@ -1401,16 +1442,18 @@ function vOverview() {
   const h = new Date().getHours();
   const part = h < 11 ? t('morning') : h < 17 ? t('afternoon') : t('evening');
   const nSite = draftCount();
+  const bLoad = isLoading('bookings'), bErr = loadFailed('bookings');
+  const n = x => bErr ? '—' : bLoad ? skNum() : x;
   return `<div class="head"><div><span class="num">${esc(fmtDay(td))}</span><h1>${t('hello')} ${part}, ${esc(S.me.name)}</h1></div></div>
   <div class="tiles">
-    <div class="tile"><div class="lbl">${t('todayBookings')}</div><div class="v">${tb.length}</div><div class="hint">${t('acrossBranches')}</div></div>
-    <div class="tile"><div class="lbl">${t('waiting')}</div><div class="v red">${waiting.length}</div><div class="hint">${t('needAction')}</div></div>
-    <div class="tile"><div class="lbl">${t('guestsToday')}</div><div class="v">${guests}</div><div class="hint">${BRANCHES.map(b => `${b.short} ${tb.filter(x => x.branch === b.id && seated(x)).reduce((s, x) => s + x.ppl, 0)}`).join(' · ')}</div></div>
+    <div class="tile"><div class="lbl">${t('todayBookings')}</div><div class="v">${n(tb.length)}</div><div class="hint">${t('acrossBranches')}</div></div>
+    <div class="tile"><div class="lbl">${t('waiting')}</div><div class="v red">${n(waiting.length)}</div><div class="hint">${t('needAction')}</div></div>
+    <div class="tile"><div class="lbl">${t('guestsToday')}</div><div class="v">${n(guests)}</div><div class="hint">${bLoad || bErr ? '&nbsp;' : BRANCHES.map(b => `${b.short} ${tb.filter(x => x.branch === b.id && seated(x)).reduce((s, x) => s + x.ppl, 0)}`).join(' · ')}</div></div>
     <div class="tile"><div class="lbl">${t('livePosts')}</div><div class="v">${live.length}</div><div class="hint">${t('onSite')}</div></div>
   </div>
   <div class="scroll"><div class="cols">
     <div class="blk"><h2>${t('needConfirm')} <button data-act="go" data-v="reservations" data-st="new">${t('seeAll')} →</button></h2>
-      ${waiting.length ? waiting.slice(0, 5).map(b => `<div class="mini">
+      ${bErr ? loadErr('bookings') : bLoad ? skRows(3, true) : waiting.length ? waiting.slice(0, 5).map(b => `<div class="mini">
         <span class="t">${b.time}</span>
         <div><b style="font-weight:500">${esc(b.name)}</b> · ${b.ppl} ${t('people')}<small>${esc(br(b.branch).short)} · ${esc(fmtDay(b.date))}</small></div>
         <div class="qa">${b.status === 'new' ? `<button class="go" data-act="bst" data-id="${b.id}" data-v="confirmed">${t('confirm')}</button>` : stChip(b.status)}<button data-act="open" data-id="${b.id}" aria-label="${t('open')}">…</button></div>
@@ -1454,9 +1497,9 @@ function vReservations() {
         `<button class="pill ${S.branch === id ? 'on' : ''}" data-act="branch" data-v="${id}" aria-pressed="${S.branch === id}">${esc(l)}</button>`).join('')}</div>`}
     </div>
     <div class="row" role="group" aria-label="${t('status')}">${[['all', t('all'), ofDay.length], ...STATUSES.map(s => [s, t('s_' + s), cnt(s)])].map(([s, l, c]) =>
-      `<button class="pill ${S.status === s ? 'on' : ''}" data-act="status" data-v="${s}" aria-pressed="${S.status === s}">${l}<span class="c">${c}</span></button>`).join('')}</div>
+      `<button class="pill ${S.status === s ? 'on' : ''}" data-act="status" data-v="${s}" aria-pressed="${S.status === s}">${l}${S.ld.bookings === 'ok' ? `<span class="c">${c}</span>` : ''}</button>`).join('')}</div>
   </div>
-  <div class="scroll">${rows.length ? `<table class="tbl"><thead><tr><th>${t('time')}</th><th>${t('guest')}</th><th>${t('ppl')}</th>${branch === 'all' ? `<th>${t('branch')}</th>` : ''}<th>${t('status')}</th><th></th></tr></thead><tbody>
+  <div class="scroll">${loadFailed('bookings') ? loadErr('bookings') : isLoading('bookings') ? skRows(5) : rows.length ? `<table class="tbl"><thead><tr><th>${t('time')}</th><th>${t('guest')}</th><th>${t('ppl')}</th>${branch === 'all' ? `<th>${t('branch')}</th>` : ''}<th>${t('status')}</th><th></th></tr></thead><tbody>
     ${rows.map(b => `<tr data-act="open" data-id="${b.id}">
       <td class="c-time"><span class="time">${b.time}</span></td>
       <td class="g"><b>${esc(b.name)}</b><small>${esc(b.phone)}${b.via !== 'call' ? ` · ${t('via_' + b.via)}` : ''}</small>${b.note ? `<div class="note-i">✎ ${esc(b.note)}</div>` : ''}</td>
@@ -1698,6 +1741,7 @@ function vSetMembers() {
         <div class="c-a">${x.branch === 'office' ? t('office') : esc(br(x.branch).short)}</div><div class="c-st muted num-t">${fmtShort(x.date)}</div>
         <div class="rowacts"><button data-act="approveSignup" data-id="${x.id}" style="color:var(--ok)">${t('approve')}</button><button class="danger" data-act="declineSignup" data-id="${x.id}">${t('decline')}</button></div></div>`).join('')}
     </div>` : '';
+  if (accountsOn() && (isLoading('members') || loadFailed('members'))) return sBlock(t('members'), '', ldView('members', () => '', 4, true), true);
   return sBlock(t('members'), '', `${pending}
       <div class="grid-list members">
         <div class="gh"><span></span><span>${t('person')}</span><span class="c-r">${t('role')}</span><span class="c-a">${t('access')}</span><span class="c-st">${t('status')}</span><span></span></div>
@@ -1763,6 +1807,7 @@ async function saveMember() {
   closeModal();
 }
 function vSetBooking() {
+  if (API.live() && (isLoading('settings') || loadFailed('settings'))) return ldView('settings', () => '', 6, true);
   const b = settings.booking;
   return `<div class="notice">${t(dbOn() ? 'bookingNoteLive' : 'bookingNote')}</div>`
     + sBlock(t('rules'), t('rulesD'), `<div class="row2">${sField('booking.maxOnline', t('maxOnline'), 'number', 'min="1" max="100"')}${sField('booking.daysAhead', t('daysAhead'), 'number', 'min="1" max="365"')}</div>
@@ -1816,9 +1861,9 @@ function vSetWebsite() {
       <div class="vx" style="--n:${n}" aria-hidden="true">${data.map((d, i) => `<span>${(n - 1 - i) % every === 0 ? fmtShort(d.date) : ''}</span>`).join('')}</div>
     </figure>`;
   return sBlock(t('siteLive'), t('siteLiveD'), `<div class="livecard">${sv ? stChip('published', t('siteOnline')) : stChip('draft', t('modeDemo'))}<a href="https://${esc(settings.domain)}" target="_blank" rel="noopener">${esc(settings.domain)} ↗</a></div>
-        <dl class="sdl"><dt>${t('lastUpdate')}</dt><dd>${lastDate ? esc(new Date(lastDate).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' })) : lastDate === null ? '…' : t('neverPub')}</dd></dl>
+        <dl class="sdl"><dt>${t('lastUpdate')}</dt><dd>${lastDate ? esc(new Date(lastDate).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' })) : lastDate === null ? '<span class="sk" style="width:140px" aria-hidden="true"></span>' : t('neverPub')}</dd></dl>
         ${sField('domain', t('domain'), 'text', 'placeholder="mugiramen.netlify.app"')}`)
-    + (sv && !real ? sBlock(t('traffic'), S[key]?.error ? t('trafficErr') : '', `<p class="muted" style="margin:0">${S[key] === null ? '…' : esc(S[key]?.error || t('trafficOff'))}</p>`, true)
+    + (sv && !real ? sBlock(t('traffic'), S[key]?.error ? t('trafficErr') : '', (S[key] === null ? skRows(3, true) : `<p class="muted" style="margin:0">${esc(S[key]?.error || t('trafficOff'))}</p>`), true)
     : sBlock(t('traffic'), real ? t('trafficLive') : t('trafficD'), `
         <div class="tiles mtiles">
           <div class="tile"><div class="lbl">${t('visitorsL')}</div><div class="v">${fmtN(visitors)}</div></div>
@@ -2002,6 +2047,7 @@ function vSite() {
         <div class="stage" id="stage">
           <div class="viewing" id="viewing" hidden></div>
           <div class="pvdown" id="pvdown" role="status" hidden><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/><path d="M4 4l16 16"/></svg><b>${t('pvDownT')}</b><p>${t('pvDownD')}</p><button class="cta ghost sm" data-act="retryPreview">${t('retryNow')}</button></div>
+          <div class="pvload" id="pvload" role="status"><span class="spin" aria-hidden="true"></span>${t('pvLoading')}</div>
           <div class="device" id="device"><iframe id="site-frame" title="${t('livePrev')}" src="site/index.html?preview=1&lang=${L()}#${S.page}"></iframe></div>
         </div>
       </div>
@@ -2118,6 +2164,7 @@ function vChecks() {
 let frameOk = false, frameTimer, retryTimer, netTimer;
 function watchFrame() {
   frameOk = false; clearTimeout(frameTimer);
+  const pl = document.getElementById('pvload'); if (pl) pl.hidden = false;
   frameTimer = setTimeout(() => { if (!frameOk) previewDown(); }, 8000);
 }
 function onFrameLoad() {
@@ -2129,6 +2176,7 @@ function previewDown() {
   const d = document.getElementById('pvdown');
   if (!d || frameOk) return;
   d.hidden = false; scheduleRetry();
+  const pl = document.getElementById('pvload'); if (pl) pl.hidden = true;
 }
 function scheduleRetry() {
   clearTimeout(retryTimer);
@@ -2196,6 +2244,7 @@ window.addEventListener('resize', () => S.view === 'site' && fitDevice());
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || e.data?.type !== 'mugi:ready') return;
   frameOk = true; clearTimeout(frameTimer); const down = document.getElementById('pvdown'); if (down) down.hidden = true;
+  const pl = document.getElementById('pvload'); if (pl) pl.hidden = true;
   pushPreview(true);
   const doc = frameDoc();
   if (!doc || doc._mugiHooked) return;
@@ -2414,6 +2463,7 @@ let lastMain = '', lastPanel = null;
 const FIXED_VIEWS = ['overview', 'reservations', 'news', 'careers', 'settings'];
 function render() {
   document.documentElement.lang = S.lang;
+  queueMicrotask(markInflight);
   if (!S.authed) { app.innerHTML = S.authView === 'login' ? vLogin() : S.authView === 'invite' ? vInvite() : vSignup(); lastMain = ''; return; }
   const isSite = S.view === 'site' && !S.edit && !isStaff();
   const key = isSite ? 'site' : 'other';
@@ -2445,6 +2495,7 @@ function closeModal() {
   setTimeout(() => { S.modal = null; renderOverlay(); updateSite(false); }, parts.length ? 180 : 0);
 }
 function renderOverlay() {
+  queueMicrotask(markInflight);
   const o = document.getElementById('overlay'); if (!o) return;
   if (!o.firstElementChild) o.innerHTML = '<div id="ov-drawer"></div><div id="ov-modal"></div><div id="ov-toast"></div>';
   document.getElementById('ov-drawer').innerHTML = S.sel ? vDrawer() : '';
@@ -2536,7 +2587,37 @@ document.addEventListener('click', async ev => {
     return;
   }
   ev.preventDefault();
+  runAct(el, a, v, id);
+});
+// Every button press goes through here. One whose action waits on the server
+// shows a spinner after a moment and ignores further presses until it's done,
+// so nothing is sent twice. The mark survives redraws (markInflight).
+const inflight = new Map();
+const actKey = (el, a) => [a, el.dataset.id, el.dataset.i, el.dataset.v].filter(x => x != null).join(':');
+function runAct(el, a, v, id) {
+  const key = actKey(el, a);
+  if (inflight.has(key)) return;
+  const job = onAct(el, a, v, id);
+  inflight.set(key, false);
+  const timer = setTimeout(() => { inflight.set(key, true); markInflight(); }, 150);
+  job.catch(e => toast(e.message || String(e))).finally(() => {
+    clearTimeout(timer); inflight.delete(key);
+    document.querySelectorAll('.is-busy[data-act]').forEach(b => { if (actKey(b, b.dataset.act) === key) { b.classList.remove('is-busy'); b.removeAttribute('aria-busy'); } });
+  });
+}
+function markInflight() {
+  if (!inflight.size) return;
+  document.querySelectorAll('[data-act]').forEach(b => { if (inflight.get(actKey(b, b.dataset.act)) && b.tagName === 'BUTTON') { b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true'); } });
+}
+async function onAct(el, a, v, id) {
   switch (a) {
+    case 'retryLoad': {
+      const fn = { bookings: () => loadSettingsThenBookings(), members: loadMembers, settings: loadServerSettings }[v];
+      if (!fn) return;
+      S.ld[v] = undefined; S.ldErr[v] = ''; render();
+      await fn().catch(() => {});
+      break;
+    }
     case 'lang': S.lang = v; break;
     case 'a11y': window.mugiA11y?.toggle(el); return;
     case 'retryPreview': reloadFrame(); return;
@@ -2750,11 +2831,29 @@ document.addEventListener('click', async ev => {
     default: return;
   }
   render();
-});
+}
+// Sign-in forms: the button shows it's working, and a second press is ignored.
+// (the form isn't redrawn while it works, so nothing typed is lost)
+async function formBusy(form, fn, label) {
+  if (S.formBusy) return;
+  const btn = form.querySelector('[type=submit]'), text = btn?.textContent;
+  S.formBusy = true;
+  if (btn) { btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); if (label) btn.textContent = label; }
+  try { await fn(); } finally {
+    S.formBusy = false;
+    if (btn?.isConnected) { btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); btn.textContent = text; }
+  }
+}
 document.addEventListener('submit', ev => {
-  if (ev.target.id === 'signup') { ev.preventDefault(); submitSignup(); return; }
-  if (ev.target.id === 'invite') { ev.preventDefault(); acceptInvite(document.getElementById('iv-p').value); return; }
-  if (ev.target.id === 'login') { ev.preventDefault(); S.loginEmail = document.getElementById('u').value.trim(); login(document.getElementById('u').value.trim(), document.getElementById('p').value); }
+  const id = ev.target.id;
+  if (!['signup', 'invite', 'login'].includes(id)) return;
+  ev.preventDefault();
+  if (S.formBusy) return;
+  const val = x => document.getElementById(x)?.value ?? '', form = ev.target;
+  if (id === 'signup') { formBusy(form, () => submitSignup()); return; }
+  if (id === 'invite') { const pw = val('iv-p'); formBusy(form, () => acceptInvite(pw)); return; }
+  S.loginEmail = val('u').trim(); const pw = val('p');
+  formBusy(form, () => login(S.loginEmail, pw), t('signingIn'));
 });
 document.addEventListener('change', async ev => {
   const el = ev.target;
