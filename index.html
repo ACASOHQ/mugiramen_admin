@@ -301,6 +301,9 @@
   .ws .brtbl td { padding: 4px 6px 4px 0; border-top: 1px dotted var(--line); vertical-align: middle; }
   .ws .brtbl input[type=checkbox] { width: 18px; min-height: 18px; accent-color: var(--accent); }
   .ws .brtbl input[type=text] { font-size: 13px; min-height: 32px; }
+  .ws .brtbl .bph { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ws .brtbl .bph img { width: 40px; height: 30px; object-fit: cover; }
+  .ws .upl.sm { font-size: 12px; min-height: 30px; padding: 0 8px; }
   .ws .sizes { display: flex; flex-direction: column; gap: 6px; }
   .ws .sizes .sz { display: grid; grid-template-columns: 90px minmax(0, 1fr) 32px; gap: 8px; align-items: end; }
   .ws .sizes input { font-size: 13px; min-height: 32px; }
@@ -740,7 +743,7 @@ const T = {
     postsLink: 'Bài viết được quản lý ở mục Tin tức & Ưu đãi.', jobsLink: 'Tin tuyển dụng được quản lý ở mục Tuyển dụng.', goThere: 'Mở',
     menuBranch: 'Xem tại chi nhánh', addDish: '+ Thêm món', addItem: '+ Thêm đồ uống', addTopping: '+ Thêm topping', toppingsL: 'Topping thêm',
     nameVi: 'Tên tiếng Việt', nameEn: 'Tên tiếng Anh', nameJp: 'Tên tiếng Nhật', descVi: 'Mô tả hương vị (Việt)', descEn: 'Mô tả hương vị (Anh)', priceL: 'Giá chung', sizesL: 'Giá theo dung tích',
-    addSize: '+ Thêm dung tích', sold: 'Có bán', priceHere: 'Giá riêng', nameHere: 'Tên riêng', samePrice: 'giống giá chung', branchesL: 'Theo chi nhánh',
+    addSize: '+ Thêm dung tích', sold: 'Có bán', priceHere: 'Giá riêng', nameHere: 'Tên riêng', samePrice: 'giống giá chung', branchesL: 'Theo chi nhánh', photoHere: 'Ảnh riêng', photoHereNote: 'Để trống thì dùng ảnh chung. Dùng khi món ở chi nhánh này trông khác.', noPhotoHere: 'Không ảnh', useMain: 'Dùng ảnh chung',
     moveUp: 'Lên', moveDown: 'Xuống', delItem: 'Xoá món', delQ: 'Xoá món này khỏi thực đơn của cả 3 chi nhánh?', yesDel: 'Xoá', featuredL: 'Món bán chạy (hiện nhãn "Bán chạy")', done: 'Xong',
     bestTitle: 'Món bán chạy', bestNote: 'Hiện ở đầu trang thực đơn và có nhãn "Bán chạy". Viết mô tả hương vị để khách bấm vào món là đọc được.', bestAdd: 'Thêm món bán chạy', bestPick: 'Chọn một món trong thực đơn…', bestNew: 'Món chưa có trong thực đơn? Thêm món (kèm ảnh) trong danh mục bên dưới, rồi đánh dấu "Món bán chạy".', bestRemove: 'Bỏ khỏi bán chạy', bestEdit: 'Sửa món', bestNone: 'Chưa có món bán chạy nào.',
     br_dlv: 'Link đặt giao hàng', br_dlvNote: 'Để trống app nào cơ sở không bán.', br_photos: 'Ảnh không gian (tối đa 3)',
@@ -846,7 +849,7 @@ const T = {
     postsLink: 'Posts are managed under News & Offers.', jobsLink: 'Job openings are managed under Careers.', goThere: 'Open',
     menuBranch: 'Preview at branch', addDish: '+ Add dish', addItem: '+ Add drink', addTopping: '+ Add topping', toppingsL: 'Toppings',
     nameVi: 'Vietnamese name', nameEn: 'English name', nameJp: 'Japanese name', descVi: 'Flavour description (VI)', descEn: 'Flavour description (EN)', priceL: 'Price', sizesL: 'Prices by size',
-    addSize: '+ Add size', sold: 'Sold', priceHere: 'Own price', nameHere: 'Own name', samePrice: 'same as main price', branchesL: 'By branch',
+    addSize: '+ Add size', sold: 'Sold', priceHere: 'Own price', nameHere: 'Own name', samePrice: 'same as main price', branchesL: 'By branch', photoHere: 'Own photo', photoHereNote: 'Empty uses the main photo. Use it when the dish looks different at this branch.', noPhotoHere: 'No photo', useMain: 'Use main photo',
     moveUp: 'Up', moveDown: 'Down', delItem: 'Delete item', delQ: 'Delete this item from the menu at all 3 branches?', yesDel: 'Delete', featuredL: 'Best seller (shows a "Best seller" tag)', done: 'Done',
     bestTitle: 'Best sellers', bestNote: 'Shown at the top of the menu with a "Best seller" tag. Write a flavour description so guests can read it when they tap the dish.', bestAdd: 'Add a best seller', bestPick: 'Choose a dish from the menu…', bestNew: 'Not on the menu yet? Add the dish (with a photo) in its category below, then tick "Best seller".', bestRemove: 'Remove from best sellers', bestEdit: 'Edit dish', bestNone: 'No best sellers yet.',
     br_dlv: 'Delivery links', br_dlvNote: 'Leave an app empty if this branch is not on it.', br_photos: 'Space photos (up to 3)',
@@ -1876,6 +1879,7 @@ function vBestSellers() {
         <div><b>${esc(d.nameVi || '—')}</b><small>${esc(label(cat))} · ${esc(d.price || '')}</small></div>
         <button type="button" class="linkbtn" data-act="bestEdit" data-ref='${esc(JSON.stringify(ref))}'>${t('bestEdit')}</button>
         <button type="button" class="linkbtn" data-act="unBest" data-ref='${esc(JSON.stringify(ref))}'>${t('bestRemove')}</button></div>
+        ${photoField({ path: { p: [...p, 'photo'], value: d.photo }, name: d.nameEn || d.nameVi, note: t('photoSize') })}
         ${fText([...p, 'descVi'], t('descVi'), 1)}${fText([...p, 'desc'], t('descEn'), 1)}</div>`; }).join('')}
     <div class="fl"><label for="addBest">${t('bestAdd')}</label><select id="addBest" data-act="addBest"><option value="">${t('bestPick')}</option>
       ${cats.map(cat => `<optgroup label="${esc(label(cat))}">${cat.dishes.filter(d => !d.featured).map(d => `<option value='${esc(JSON.stringify({ cat: cat.key, list: 'dishes', id: d.id }))}'>${esc(d.nameVi)}</option>`).join('')}</optgroup>`).join('')}
@@ -1929,13 +1933,17 @@ function vItemEditor(it, ref) {
         <button type="button" class="iconbtn" data-act="delSize" data-i="${i}" aria-label="${t('del')}">×</button></div>`).join('')}
         <button type="button" class="linkbtn" data-act="addSize" style="align-self:flex-start">${t('addSize')}</button></div></div>`
       : `${f('price', 'priceL')}${!it.price ? `<span class="need">${t('needPrice')}</span>` : ''}`}
-    ${ref.list === 'dishes' ? `<div class="fl"><span class="lab">${t('photo')}</span>${photoField({ path: { p: [...p, 'photo'], value: it.photo }, name: it.nameEn || it.nameVi, note: t('altFromName') })}</div>
+    ${ref.list === 'dishes' ? `<div class="fl"><span class="lab">${t('photo')}</span>${photoField({ path: { p: [...p, 'photo'], value: it.photo }, name: it.nameEn || it.nameVi, note: t('altFromName') })}
+        ${it.photo ? `<button type="button" class="linkbtn" data-act="dishPhotoDel" data-path='${esc(JSON.stringify([...p, 'photo']))}' style="align-self:flex-start">${t('removePhoto')}</button>` : ''}</div>
       <label class="chk"><input type="checkbox" data-path='${esc(JSON.stringify([...p, 'featured']))}' ${it.featured ? 'checked' : ''}> ${t('featuredL')}</label>` : ''}
-    ${isAdd ? '' : `<div class="fl"><span class="lab">${t('branchesL')}</span><table class="brtbl"><thead><tr><th>${t('branch')}</th><th>${t('sold')}</th><th>${t('priceHere')}</th></tr></thead><tbody>
+    ${isAdd ? '' : `<div class="fl"><span class="lab">${t('branchesL')}</span><table class="brtbl"><thead><tr><th>${t('branch')}</th><th>${t('sold')}</th><th>${t('priceHere')}</th>${ref.list === 'dishes' ? `<th>${t('photoHere')}</th>` : ''}</tr></thead><tbody>
       ${BRANCHES.map(x => { const o = (it.at || {})[x.id] || {}; return `<tr><td>${x.short}</td>
         <td><input type="checkbox" data-act="soldAt" data-b="${x.id}" ${o.hidden ? '' : 'checked'} aria-label="${t('sold')} · ${x.short}"></td>
-        <td>${sizes ? '<span class="muted">—</span>' : `<input type="text" data-at="${x.id}" value="${esc(o.price || '')}" placeholder="${esc(t('samePrice'))}" aria-label="${t('priceHere')} · ${x.short}" ${o.hidden ? 'disabled' : ''}>`}</td></tr>`; }).join('')}
-      </tbody></table></div>`}
+        <td>${sizes ? '<span class="muted">—</span>' : `<input type="text" data-at="${x.id}" value="${esc(o.price || '')}" placeholder="${esc(t('samePrice'))}" aria-label="${t('priceHere')} · ${x.short}" ${o.hidden ? 'disabled' : ''}>`}</td>
+        ${ref.list === 'dishes' ? `<td><div class="bph">${'photo' in o ? (o.photo ? `<img src="${srcOf(o.photo)}" alt="">` : `<small class="muted">${t('noPhotoHere')}</small>`) : ''}
+          <label class="upl sm">${o.photo ? t('changePhoto') : t('choosePhoto')}<input type="file" accept="image/*" data-photo='${esc(JSON.stringify([...p, 'at', x.id, 'photo']))}' data-name="${esc((it.nameEn || it.nameVi) + ' ' + x.id)}" aria-label="${t('photoHere')} · ${x.short}" ${o.hidden ? 'disabled' : ''}></label>
+          ${'photo' in o ? `<button type="button" class="linkbtn" data-act="atPhotoDel" data-b="${x.id}">${t('useMain')}</button>` : ''}</div></td>` : ''}</tr>`; }).join('')}
+      </tbody></table>${ref.list === 'dishes' ? `<small class="muted">${t('photoHereNote')}</small>` : ''}</div>`}
     ${S.delAsk ? `<div class="confirmdel">${t('delQ')} <button type="button" class="cta red sm" data-act="delItem">${t('yesDel')}</button><button type="button" class="linkbtn" data-act="noDel">${t('keep')}</button></div>`
       : `<button type="button" class="linkbtn" data-act="askDel" style="align-self:flex-start;color:var(--accent);border-color:var(--accent)">${t('delItem')}</button>`}
   </div>`;
@@ -2521,6 +2529,13 @@ document.addEventListener('click', async ev => {
     case 'openCat': S.openCat = S.openCat === v ? null : v; S.item = null; if (S.openCat) post({ type: 'mugi:menu', loc: S.menuBranch, cat: v }); updateSite(false); return;
     case 'openItem': { const ref = JSON.parse(el.dataset.ref); S.item = S.item && S.item.id === ref.id ? null : ref; S.delAsk = false; post({ type: 'mugi:menu', loc: S.menuBranch, cat: ref.cat }); updateSite(false); return; }
     case 'closeItem': S.item = null; updateSite(false); return;
+    case 'dishPhotoDel': { const pp = JSON.parse(el.dataset.path); setP(S.draft, pp, ''); onDraftChange(); updateSite(false); return; }
+    case 'atPhotoDel': {
+      const it = curItem(), b = el.dataset.b, o = { ...((it.at || {})[b] || {}) }; delete o.photo;
+      if (Object.keys(o).length) it.at[b] = o; else delete it.at[b];
+      if (it.at && !Object.keys(it.at).length) delete it.at;
+      onDraftChange(); updateSite(false); return;
+    }
     case 'unBest': { delete getP(S.draft, itemPath(JSON.parse(el.dataset.ref))).featured; onDraftChange(); updateSite(false); return; }
     case 'bestEdit': {
       const ref = JSON.parse(el.dataset.ref); S.openCat = ref.cat; S.item = ref; S.delAsk = false;
